@@ -2870,6 +2870,34 @@
             }
         }
         /* Unlimited Persistent Document Vault & AI Summary */
+        .lib-doc-pick {
+          display: flex;
+          align-items: flex-start;
+          gap: 10px;
+          padding: 9px 12px;
+          margin-bottom: 8px;
+          border-radius: var(--radius-sm);
+          background: var(--surface-alt);
+          border: 1px solid var(--border);
+          color: var(--ink);
+          text-align: left;
+          cursor: pointer;
+        }
+        .lib-doc-pick.disabled {
+          opacity: 0.6;
+          cursor: default;
+        }
+        .lib-doc-pick input {
+          width: 17px;
+          height: 17px;
+          margin-top: 2px;
+          flex-shrink: 0;
+          accent-color: var(--accent);
+        }
+        .lib-doc-pick .vault-name {
+          white-space: normal;
+          overflow-wrap: anywhere;
+        }
         .doc-topic-badge {
           display: inline-block;
           max-width: 50%;
@@ -3635,6 +3663,7 @@ await fetch("(link removed)", {
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
                     <button id="syncSupabaseLibBtn" class="btn btn-secondary btn-sm" type="button">ซิงก์ Supabase</button>
                     <button id="openImportLibBtn" class="btn btn-secondary btn-sm" type="button">นำเข้ารหัสแชร์จากเพื่อน</button>
+                    <button id="addDocsToLibBtn" class="btn btn-accent btn-sm" type="button">+ เพิ่มจากเอกสารหน้าแรก</button>
                     <button id="openAddLibModalBtn" class="btn btn-primary btn-sm" type="button">+ เพิ่มชุดความรู้ใหม่</button>
                 </div>
             </div>
@@ -3835,6 +3864,10 @@ await fetch("(link removed)", {
             // --- Inline PWA Manifest Setup ---
             try {
                 const svgIcon = encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#1e3a5f"/><text x="96" y="114" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="68" font-weight="700">ก.พ.</text></svg>');
+                const icon = document.createElement('link');
+                icon.rel = 'icon';
+                icon.href = 'data:image/svg+xml,' + svgIcon;
+                document.head.appendChild(icon);
                 const manifest = {
                     name: 'ติวสอบ ก.พ. 70 — ระบบติวส่วนตัว',
                     short_name: 'ติว ก.พ. 70',
@@ -4144,7 +4177,10 @@ await fetch("(link removed)", {
             function saveState() {
                 try {
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-                } catch (e) { /* ignore storage quota/sandbox error */ }
+                    return true;
+                } catch (e) {
+                    return false; /* storage quota/sandbox error */
+                }
             }
 
             // --- Date & Per-Topic Linked Helpers ---
@@ -4993,9 +5029,45 @@ await fetch("(link removed)", {
                 return questions;
             }
 
+            // --- Gemini API (จุดเรียกเดียวของทั้งแอป) ---
+            // ลองทีละรุ่นตามลำดับ ถ้า Google ปิดรุ่นหรือโควตาเต็มจะข้ามไปรุ่นถัดไป เปลี่ยนรุ่นในอนาคตแก้ที่บรรทัดนี้ที่เดียว
+            const GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+
+            async function callGemini(parts, generationConfig) {
+                const body = JSON.stringify(Object.assign({
+                    contents: [{
+                        parts
+                    }]
+                }, generationConfig ? {
+                    generationConfig
+                } : {}));
+                let lastError = null;
+                for (const model of GEMINI_MODELS) {
+                    const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            // ส่งคีย์ทาง header ไม่ใส่ใน URL เพื่อไม่ให้คีย์โผล่ในข้อความ error ของ Console
+                            'x-goog-api-key': (state.settings.geminiKey || '').trim()
+                        },
+                        body
+                    });
+                    if (resp.ok) {
+                        const data = await resp.json();
+                        return (data.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
+                    }
+                    let detail = '';
+                    try {
+                        detail = (await resp.json()).error?.message || '';
+                    } catch (_) { /* ไม่มีรายละเอียดจาก API */ }
+                    lastError = new Error('Gemini API ตอบกลับสถานะ ' + resp.status + (detail ? ': ' + detail : ''));
+                    if (![404, 429, 503].includes(resp.status)) break;
+                }
+                throw lastError;
+            }
+
             // --- Gemini API Quiz Generator ---
             async function generateGeminiQuestions(text, mcqCount, writtenCount, subjectOverride) {
-                const apiKey = state.settings.geminiKey;
                 const topicLabel = state.activeTopic || 'ติวสอบ ก.พ. 70';
                 const topicSubjects = getSubjectsForTopic(topicLabel);
                 const subjectListStr = topicSubjects.map(s => '"' + s + '"').join(', ');
@@ -5023,28 +5095,9 @@ await fetch("(link removed)", {
                 }
                 appendVaultDocsToGeminiParts(parts);
 
-                const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey);
-                const resp = await fetch(url, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        contents: [{
-                            parts
-                        }],
-                        generationConfig: {
-                            responseMimeType: 'application/json'
-                        }
-                    })
+                const rawText = await callGemini(parts, {
+                    responseMimeType: 'application/json'
                 });
-
-                if (!resp.ok) {
-                    throw new Error('Gemini API ตอบกลับสถานะ ' + resp.status);
-                }
-
-                const data = await resp.json();
-                const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
                 const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
                 const parsed = JSON.parse(cleaned);
                 if (!Array.isArray(parsed) || !parsed.length) {
@@ -5158,21 +5211,7 @@ await fetch("(link removed)", {
                     });
                     appendVaultDocsToGeminiParts(parts);
 
-                    const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey);
-                    const resp = await fetch(url, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json'
-                        },
-                        body: JSON.stringify({
-                            contents: [{
-                                parts
-                            }]
-                        })
-                    });
-                    if (!resp.ok) throw new Error('Gemini API ตอบกลับสถานะ ' + resp.status);
-                    const data = await resp.json();
-                    const summaryText = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
+                    const summaryText = await callGemini(parts);
                     if (!summaryText) throw new Error('AI ไม่ได้ส่งข้อความสรุปกลับมา กรุณาลองใหม่อีกครั้ง');
                     saveTopicWorkspace(topic, {
                         summary: summaryText
@@ -7098,31 +7137,15 @@ await fetch("(link removed)", {
             }
 
             async function discoverGeminiTopicBrief(topicName) {
-                const apiKey = state.settings.geminiKey;
                 const prompt =
                     'คุณคือผู้เชี่ยวชาญแนะแนวข้อสอบภาษาไทย สำหรับหัวข้อ "' + topicName + '" กรุณาสกัดคีย์เวิร์ดที่ออกสอบบ่อยที่สุด 6-10 คำ และเขียนสรุปเนื้อหาเกริ่นนำแนวข้อสอบที่กระชับ ชัดเจน เพื่อนำไปใช้รวมร่างกับเอกสารติวของผู้ใช้ในการสร้างข้อสอบ\n' +
                     'ตอบกลับเป็น JSON Object เท่านั้น รูปแบบ: {"keywords":["คำ1","คำ2"],"summary":"ข้อความสรุปแนวข้อสอบ 3-5 ข้อ..."}';
 
-                const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey);
-                const resp = await fetch(url, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        contents: [{
-                            parts: [{
-                                text: prompt
-                            }]
-                        }],
-                        generationConfig: {
-                            responseMimeType: 'application/json'
-                        }
-                    })
-                });
-                if (!resp.ok) throw new Error('Gemini API สถานะ ' + resp.status);
-                const data = await resp.json();
-                const raw = (data.candidates?.[0]?.content?.parts?.[0]?.text || '').replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+                const raw = (await callGemini([{
+                    text: prompt
+                }], {
+                    responseMimeType: 'application/json'
+                })).replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
                 const parsed = JSON.parse(raw);
                 return {
                     keywords: Array.isArray(parsed.keywords) ? parsed.keywords : [],
@@ -7546,7 +7569,7 @@ await fetch("(link removed)", {
                         '<p>' +
                         (state.library.length ?
                             'ลองเปลี่ยนคำค้นหา ล้างตัวกรองปักหมุด หรือเลือกดู "ทุกหัวข้อติว"' :
-                            'กด "+ เพิ่มชุดความรู้ใหม่" หรือกด "+ บันทึกลงคลังความรู้" จากหน้าสร้างข้อสอบ เพื่อเก็บหนังสือสรุปไว้ติวซ้ำและแชร์รหัสให้เพื่อนนำไปติวต่อได้') +
+                            'กด "+ เพิ่มจากเอกสารหน้าแรก" เพื่อดึงไฟล์ที่แนบไว้มาใช้ได้เลย หรือกด "+ บันทึกลงคลังความรู้" จากหน้าสร้างข้อสอบ เพื่อเก็บหนังสือสรุปไว้ติวซ้ำและแชร์รหัสให้เพื่อนนำไปติวต่อได้') +
                         '</p>' +
                         '</div>';
                     return;
@@ -7641,6 +7664,65 @@ await fetch("(link removed)", {
                 document.getElementById('libContentInput').value = typeof prefillContent === 'string' ? prefillContent : '';
                 addLibModal.classList.add('open');
             }
+
+            // ดึงไฟล์ที่แนบไว้หน้าแรก (ทุกหัวข้อ) เข้าคลังความรู้ โดยไม่ต้องหาข้อมูลใหม่
+            document.getElementById('addDocsToLibBtn').addEventListener('click', async() => {
+                if (!savedDocs.length) {
+                    await notifySwal('info', 'ยังไม่มีเอกสารที่หน้าแรก', 'กรุณาแนบไฟล์ในแท็บ "สร้างข้อสอบ & ติว" ก่อน แล้วกลับมากดปุ่มนี้อีกครั้งครับ');
+                    return;
+                }
+                if (!window.Swal || typeof window.Swal.fire !== 'function') return;
+                const inLibrary = doc => state.library.some(x => x.topic === doc.topic && x.content === doc.textContent);
+                const res = await window.Swal.fire({
+                    title: 'เพิ่มจากเอกสารหน้าแรก',
+                    html: '<p style="margin:0 0 10px; font-size:13px;">เลือกไฟล์ที่ต้องการเก็บเข้าคลังความรู้</p>' +
+                        '<div style="max-height:45vh; overflow-y:auto;">' +
+                        savedDocs.map(doc => {
+                            const blocked = !doc.textContent ? 'ไฟล์ภาพ/สแกน ไม่มีข้อความ ให้ใช้ปุ่มสรุป AI ที่หน้าแรกแทน' : (inLibrary(doc) ? 'อยู่ในคลังแล้ว' : '');
+                            return '<label class="lib-doc-pick' + (blocked ? ' disabled' : '') + '">' +
+                                '<input type="checkbox" value="' + escapeHtml(doc.id) + '"' + (blocked ? ' disabled' : ' checked') + '>' +
+                                '<span style="min-width:0;">' +
+                                '<span class="vault-name" style="display:block;">' + escapeHtml(doc.name) + '</span>' +
+                                '<span class="vault-meta">' + escapeHtml(doc.topic) + ' • ' + (blocked || doc.textContent.length.toLocaleString() + ' ตัวอักษร') + '</span>' +
+                                '</span></label>';
+                        }).join('') +
+                        '</div>',
+                    showCancelButton: true,
+                    confirmButtonText: 'เพิ่มเข้าคลัง',
+                    cancelButtonText: 'ยกเลิก',
+                    preConfirm: () => {
+                        const ids = Array.from(document.querySelectorAll('.lib-doc-pick input:checked')).map(el => el.value);
+                        if (!ids.length) {
+                            window.Swal.showValidationMessage('กรุณาเลือกอย่างน้อย 1 ไฟล์');
+                            return false;
+                        }
+                        return ids;
+                    }
+                });
+                if (!res.isConfirmed || !res.value) return;
+
+                const previous = state.library;
+                const packs = savedDocs.filter(d => res.value.includes(d.id)).map(d => ({
+                    id: 'lib_' + d.id,
+                    title: d.name.replace(/\.[^.]+$/, '') || d.name,
+                    topic: d.topic,
+                    author: 'ฉัน',
+                    content: d.textContent,
+                    createdAt: todayKey(),
+                    starred: false
+                }));
+                const newIds = packs.map(p => p.id);
+                state.library = packs.concat(previous.filter(x => !newIds.includes(x.id)));
+                if (!saveState()) {
+                    // พื้นที่เต็ม: ถอยกลับ ไม่อย่างนั้นสถิติและเช็กอินหลังจากนี้จะบันทึกไม่ได้ไปด้วย
+                    state.library = previous;
+                    saveState();
+                    notifySwal('error', 'พื้นที่คลังความรู้ไม่พอ', 'เอกสารที่เลือกใหญ่เกินไป กรุณาเลือกน้อยลง หรือลบชุดความรู้เก่าก่อนครับ');
+                    return;
+                }
+                renderLibrary();
+                notifySwal('success', 'เพิ่มเข้าคลังความรู้ ' + packs.length + ' ชุดแล้ว!', 'เปิดอ่าน ดึงไปติว หรือแชร์รหัสให้เพื่อนได้เลยครับ');
+            });
 
             document.getElementById('openAddLibModalBtn').addEventListener('click', () => openAddLibraryModal(''));
             document.getElementById('saveToLibraryQuickBtn').addEventListener('click', () => {
