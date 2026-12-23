@@ -2870,6 +2870,12 @@
             }
         }
         /* Unlimited Persistent Document Vault & AI Summary */
+        .doc-topic-badge {
+          display: inline-block;
+          max-width: 50%;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
         .vault-list {
           display: flex;
           flex-direction: column;
@@ -3048,7 +3054,10 @@
 
                 <div class="grid-2">
                     <div class="card">
-                        <h3 class="card-title">1. แนบเอกสารหรือวางเนื้อหา</h3>
+                        <h3 class="card-title">
+                            <span>1. แนบเอกสารหรือวางเนื้อหา</span>
+                            <span id="docTopicBadge" class="tag tag-analysis doc-topic-badge"></span>
+                        </h3>
                         <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="อัปโหลดไฟล์ PDF Word หรือ TXT">
                             <input id="docFileInput" type="file" multiple accept=".pdf,.docx,.txt,.md,.csv,.json,image/*">
                             <div class="dropzone-icon">
@@ -3068,7 +3077,7 @@
                         </div>
                         <div id="vaultHeader" style="display:none; justify-content:space-between; align-items:center; margin-top:12px;">
                           <strong id="vaultCountLabel" style="font-size:13px;">เอกสารที่บันทึกไว้ (0 ไฟล์)</strong>
-                          <button id="clearAllDocsBtn" class="btn btn-danger-soft btn-sm" type="button">ลบเอกสารทั้งหมด</button>
+                          <button id="clearAllDocsBtn" class="btn btn-danger-soft btn-sm" type="button">ลบทั้งหมดในหัวข้อนี้</button>
                         </div>
                         <div id="vaultList" class="vault-list"></div>
 
@@ -3138,7 +3147,7 @@
               สร้างข้อสอบและเริ่มติว
             </button>
                         <button id="summarizeAllBtn" class="btn btn-accent btn-block" type="button" style="margin-top: 8px;">
-                          ✨ สรุปเนื้อหารวมจากเอกสารทั้งหมด (AI)
+                          ✨ สรุปเอกสารของหัวข้อนี้ (AI)
                         </button>
                         <div id="aiSummaryWrap" style="display:none;">
                           <div id="aiSummaryBox" class="ai-summary-box"></div>
@@ -4425,8 +4434,13 @@ await fetch("(link removed)", {
             };
             const MAX_INLINE_BYTES = 8 * 1024 * 1024; // เพดานไฟล์ที่ส่งให้ Gemini อ่านภาพโดยตรง
             let docDbPromise = null;
-            let savedDocs = []; // [{ id, name, mimeType, size, textContent, base64, addedAt, unsaved? }]
+            let savedDocs = []; // เอกสารของทุกหัวข้อ [{ id, topic, name, mimeType, size, textContent, base64, addedAt, unsaved? }]
             let lastAddedDocIds = [];
+
+            function getTopicDocs(topic) {
+                const t = topic || state.activeTopic;
+                return savedDocs.filter(d => d.topic === t);
+            }
 
             function formatBytes(bytes) {
                 if (bytes < 1024) return bytes + ' B';
@@ -4503,10 +4517,9 @@ await fetch("(link removed)", {
                 return true;
             }
 
-            async function clearAllVaultDocs() {
-                const res = await runVaultTx('readwrite', store => store.clear());
-                savedDocs = res.ok ? [] : savedDocs.filter(d => !d.unsaved);
-                return res.ok || !savedDocs.length;
+            async function clearTopicVaultDocs(topic) {
+                for (const doc of getTopicDocs(topic)) await deleteVaultDoc(doc.id);
+                return !getTopicDocs(topic).length;
             }
 
             function renderVaultList() {
@@ -4514,15 +4527,16 @@ await fetch("(link removed)", {
                 const head = document.getElementById('vaultHeader');
                 const lbl = document.getElementById('vaultCountLabel');
                 if (!list || !head) return;
-                if (!savedDocs.length) {
+                const docs = getTopicDocs();
+                if (!docs.length) {
                     head.style.display = 'none';
                     list.innerHTML = '';
                     return;
                 }
                 head.style.display = 'flex';
-                const totalBytes = savedDocs.reduce((s, d) => s + (d.size || 0), 0);
-                if (lbl) lbl.textContent = 'เอกสารที่บันทึกไว้ (' + savedDocs.length + ' ไฟล์ • ' + formatBytes(totalBytes) + ')';
-                list.innerHTML = savedDocs.map(doc => {
+                const totalBytes = docs.reduce((s, d) => s + (d.size || 0), 0);
+                if (lbl) lbl.textContent = 'เอกสารในหัวข้อนี้ (' + docs.length + ' ไฟล์ • ' + formatBytes(totalBytes) + ')';
+                list.innerHTML = docs.map(doc => {
                     const ext = (doc.name.split('.').pop() || 'FILE').slice(0, 4);
                     return (
                         '<div class="vault-item">' +
@@ -4569,7 +4583,7 @@ await fetch("(link removed)", {
             }
 
             // อ่านไฟล์เป็นข้อมูลพร้อมเก็บ หรือ throw พร้อมเหตุผลเมื่อไฟล์นั้นนำไปใช้ต่อไม่ได้
-            async function readFileToVaultDoc(file) {
+            async function readFileToVaultDoc(file, topic) {
                 const ext = (file.name.split('.').pop() || '').toLowerCase();
                 let mimeType = file.type || 'application/octet-stream';
                 let textContent = '';
@@ -4597,6 +4611,7 @@ await fetch("(link removed)", {
 
                 return {
                     id: 'doc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+                    topic,
                     name: file.name,
                     mimeType,
                     size: file.size,
@@ -4609,6 +4624,7 @@ await fetch("(link removed)", {
             async function handleMultipleFilesAdded(fileList) {
                 const files = Array.from(fileList || []);
                 if (!files.length) return;
+                const topic = state.activeTopic; // ยึดหัวข้อตอนเริ่มแนบ แม้ผู้ใช้จะสลับหัวข้อระหว่างอ่านไฟล์
                 hideAlert('builderAlert');
                 const clearBtn = document.getElementById('clearFileBtn');
                 const added = [];
@@ -4620,7 +4636,7 @@ await fetch("(link removed)", {
                 for (const [i, file] of files.entries()) {
                     fileStatusText.textContent = 'กำลังอ่านไฟล์ (' + (i + 1) + '/' + files.length + '): ' + file.name + '...';
                     try {
-                        const doc = await readFileToVaultDoc(file);
+                        const doc = await readFileToVaultDoc(file, topic);
                         if (!(await saveVaultDoc(doc))) unsavedCount++;
                         added.push(doc);
                     } catch (err) {
@@ -4629,10 +4645,11 @@ await fetch("(link removed)", {
                 }
 
                 clearBtn.disabled = false;
-                lastAddedDocIds = added.map(d => d.id);
+                const stillHere = topic === state.activeTopic;
+                lastAddedDocIds = stillHere ? added.map(d => d.id) : [];
                 renderVaultList();
 
-                if (added.length) {
+                if (added.length && stillHere) {
                     fileStatusText.textContent = 'เพิ่มล่าสุด ' + added.length + ' ไฟล์: ' + added.map(d => d.name).join(', ');
                 } else {
                     fileStatus.classList.remove('visible');
@@ -4652,14 +4669,15 @@ await fetch("(link removed)", {
                 } else if (unsavedCount) {
                     notifySwal('warning', 'เพิ่มเอกสารแล้ว แต่เก็บถาวรไม่ได้ ' + unsavedCount + ' ไฟล์', 'พื้นที่จัดเก็บของเบราว์เซอร์อาจเต็มหรือถูกปิดไว้ ไฟล์เหล่านี้ใช้ได้จนกว่าจะปิดหรือรีเฟรชหน้าเว็บครับ');
                 } else {
-                    notifySwal('success', 'บันทึกเอกสารเพิ่ม ' + added.length + ' ไฟล์แล้ว', 'เก็บถาวรในเครื่องเรียบร้อย (รวม ' + savedDocs.length + ' ไฟล์) รีเฟรชหรือปิดเว็บไฟล์ไม่หายครับ');
+                    notifySwal('success', 'บันทึกเอกสารเพิ่ม ' + added.length + ' ไฟล์แล้ว', 'เก็บในหัวข้อ "' + topic + '" (รวม ' + getTopicDocs(topic).length + ' ไฟล์) รีเฟรชหรือปิดเว็บไฟล์ไม่หายครับ');
                 }
             }
 
             document.getElementById('clearAllDocsBtn').addEventListener('click', async() => {
-                const ok = await confirmSwal('ลบเอกสารทั้งหมด?', 'ต้องการล้างไฟล์ที่แนบสะสมไว้ทั้งหมดใช่หรือไม่', 'ลบทั้งหมด');
+                const topic = state.activeTopic;
+                const ok = await confirmSwal('ลบเอกสารทั้งหมดในหัวข้อนี้?', 'จะลบไฟล์แนบ ' + getTopicDocs(topic).length + ' ไฟล์ของหัวข้อ "' + topic + '" (ไฟล์ของหัวข้ออื่นไม่ถูกลบ)', 'ลบทั้งหมด');
                 if (!ok) return;
-                const cleared = await clearAllVaultDocs();
+                const cleared = await clearTopicVaultDocs(topic);
                 renderVaultList();
                 if (cleared) {
                     fileStatus.classList.remove('visible');
@@ -4670,12 +4688,12 @@ await fetch("(link removed)", {
             });
 
             function getVaultText() {
-                return savedDocs.map(d => d.textContent).filter(Boolean).join('\n\n');
+                return getTopicDocs().map(d => d.textContent).filter(Boolean).join('\n\n');
             }
 
-            // รวมทุกไฟล์ใน Vault ส่งเข้า Gemini API (ใช้ทั้งตอนสรุปรวม และตอนออกข้อสอบ)
+            // รวมทุกไฟล์ของหัวข้อที่เลือก ส่งเข้า Gemini API (ใช้ทั้งตอนสรุปรวม และตอนออกข้อสอบ)
             function appendVaultDocsToGeminiParts(parts) {
-                for (const doc of savedDocs) {
+                for (const doc of getTopicDocs()) {
                     if (doc.textContent) {
                         parts.push({
                             text: '--- เอกสารแนบ: ' + doc.name + ' ---\n' + doc.textContent.slice(0, 40000)
@@ -4718,10 +4736,73 @@ await fetch("(link removed)", {
             mcqCountInput.addEventListener('input', syncMcqPresets);
 
             // --- Unlimited Source Text Counter, Auto-Save & Clear ---
-            const PASTED_NOTES_KEY = 'gp70_pasted_notes_v2';
-            try {
-                sourceTextEl.value = localStorage.getItem(PASTED_NOTES_KEY) || '';
-            } catch (_) { /* memory-only fallback */ }
+            const LEGACY_NOTES_KEY = 'gp70_pasted_notes_v2'; // รุ่นก่อน: โน้ตช่องเดียวรวมทุกหัวข้อ
+            const TOPIC_WORKSPACE_KEY = 'gp70_topic_workspace_v1';
+            let topicWorkspace = {}; // { [topic]: { notes, summary } }
+            let shownWorkspaceTopic = null;
+
+            function saveTopicWorkspace(topic, changes) {
+                topicWorkspace[topic] = Object.assign({}, topicWorkspace[topic], changes);
+                if (!topicWorkspace[topic].notes && !topicWorkspace[topic].summary) delete topicWorkspace[topic];
+                try {
+                    localStorage.setItem(TOPIC_WORKSPACE_KEY, JSON.stringify(topicWorkspace));
+                    return true;
+                } catch (_) {
+                    return false; /* storage quota/sandbox: ใช้ต่อได้ในหน่วยความจำ */
+                }
+            }
+
+            function loadTopicWorkspace() {
+                try {
+                    const parsed = JSON.parse(localStorage.getItem(TOPIC_WORKSPACE_KEY) || '{}');
+                    if (parsed && typeof parsed === 'object') topicWorkspace = parsed;
+                } catch (_) { /* memory-only fallback */ }
+                try {
+                    const legacy = localStorage.getItem(LEGACY_NOTES_KEY);
+                    const own = topicWorkspace[state.activeTopic];
+                    if (legacy && !(own && own.notes)) {
+                        if (saveTopicWorkspace(state.activeTopic, {
+                                notes: legacy
+                            })) localStorage.removeItem(LEGACY_NOTES_KEY);
+                    }
+                } catch (_) { /* memory-only fallback */ }
+            }
+
+            function renderTopicSummary() {
+                const own = topicWorkspace[state.activeTopic];
+                const summary = (own && own.summary) || '';
+                document.getElementById('aiSummaryBox').textContent = summary;
+                document.getElementById('aiSummaryWrap').style.display = summary ? 'block' : 'none';
+            }
+
+            // เรียกจาก renderTopicManager ทุกครั้ง: เมื่อหัวข้อเปลี่ยน ให้สลับไฟล์ เนื้อหา และสรุปไปเป็นของหัวข้อนั้น
+            function syncTopicWorkspace() {
+                const topic = state.activeTopic;
+                if (topic === shownWorkspaceTopic) return;
+                shownWorkspaceTopic = topic;
+                const badge = document.getElementById('docTopicBadge');
+                badge.textContent = topic;
+                badge.title = topic;
+                sourceTextEl.value = (topicWorkspace[topic] && topicWorkspace[topic].notes) || '';
+                updateSourceCharCount();
+                lastAddedDocIds = [];
+                fileStatus.classList.remove('visible');
+                hideAlert('builderAlert');
+                renderVaultList();
+                renderTopicSummary();
+            }
+
+            // หัวข้อที่มีไฟล์หรือเนื้อหาค้างอยู่ต้องมีให้กดเลือกเสมอ (เช่น หลังกู้คืน JSON สำรอง)
+            function restoreTopicsWithContent() {
+                let changed = false;
+                savedDocs.map(d => d.topic).concat(Object.keys(topicWorkspace)).forEach(t => {
+                    if (!state.topics.includes(t)) {
+                        state.topics.push(t);
+                        changed = true;
+                    }
+                });
+                return changed;
+            }
 
             // เรียกทุกครั้งที่ช่องเนื้อหาเปลี่ยน (พิมพ์ / ล้าง / ดึงจากคลัง / รวมคีย์เวิร์ด) จึงบันทึกอัตโนมัติที่นี่จุดเดียว
             function updateSourceCharCount() {
@@ -4729,9 +4810,9 @@ await fetch("(link removed)", {
                 if (!countEl || !sourceTextEl) return;
                 const len = sourceTextEl.value.length;
                 countEl.textContent = len.toLocaleString() + ' ตัวอักษร • รองรับข้อความไม่จำกัด';
-                try {
-                    localStorage.setItem(PASTED_NOTES_KEY, sourceTextEl.value);
-                } catch (_) { /* ignore storage quota/sandbox error */ }
+                saveTopicWorkspace(state.activeTopic, {
+                    notes: sourceTextEl.value
+                });
             }
             if (sourceTextEl) sourceTextEl.addEventListener('input', updateSourceCharCount);
             const clearNotesBtn = document.getElementById('clearNotesBtn');
@@ -5019,7 +5100,7 @@ await fetch("(link removed)", {
                     return;
                 }
 
-                if (!localText && !(state.settings.geminiKey && savedDocs.length)) {
+                if (!localText && !(state.settings.geminiKey && getTopicDocs().length)) {
                     notifySwal('warning', 'ยังไม่มีเนื้อหาสำหรับออกข้อสอบ', 'กรุณากด "ให้ AI หาคีย์เวิร์ด & เกริ่นนำ" จากหัวข้อติว หรืออัปโหลดไฟล์/วางเนื้อหาสรุปก่อนสร้างข้อสอบ', 'builderAlert');
                     return;
                 }
@@ -5055,17 +5136,18 @@ await fetch("(link removed)", {
             document.getElementById('summarizeAllBtn').addEventListener('click', async() => {
                 const apiKey = (state.settings.geminiKey || '').trim();
                 const pasted = sourceTextEl.value.trim();
-                if (!savedDocs.length && !pasted) {
-                    notifySwal('warning', 'ยังไม่มีเอกสารหรือเนื้อหา', 'กรุณาแนบไฟล์หรือวางข้อความก่อนกดสรุปครับ', 'builderAlert');
+                if (!getTopicDocs().length && !pasted) {
+                    notifySwal('warning', 'หัวข้อนี้ยังไม่มีเอกสารหรือเนื้อหา', 'กรุณาแนบไฟล์หรือวางข้อความก่อนกดสรุปครับ', 'builderAlert');
                     return;
                 }
                 if (!apiKey) {
                     notifySwal('info', 'ยังไม่ได้ใส่ Gemini API Key', 'กรุณากดไอคอนฟันเฟือง ⚙️ มุมขวาบนเพื่อใส่คีย์ Gemini ก่อนใช้ฟีเจอร์สรุปรวมครับ', 'builderAlert');
                     return;
                 }
+                const topic = state.activeTopic; // ผลสรุปต้องกลับมาเก็บที่หัวข้อนี้ แม้จะสลับหัวข้อระหว่างรอ
                 const btn = document.getElementById('summarizeAllBtn');
                 btn.disabled = true;
-                btn.textContent = '⏳ AI กำลังสรุปเนื้อหาจากเอกสารทั้งหมด...';
+                btn.textContent = '⏳ AI กำลังสรุปเอกสารของหัวข้อนี้...';
                 try {
                     const parts = [{
                         text: 'คุณคือติวเตอร์มืออาชีพ หัวข้อ "' + (state.activeTopic || 'ติวสอบ ก.พ. 70') +
@@ -5092,14 +5174,18 @@ await fetch("(link removed)", {
                     const data = await resp.json();
                     const summaryText = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
                     if (!summaryText) throw new Error('AI ไม่ได้ส่งข้อความสรุปกลับมา กรุณาลองใหม่อีกครั้ง');
-                    document.getElementById('aiSummaryBox').textContent = summaryText;
-                    document.getElementById('aiSummaryWrap').style.display = 'block';
-                    notifySwal('success', 'สรุปเนื้อหารวมเสร็จเรียบร้อย!', 'สามารถอ่านสรุปด้านล่างหรือกดบันทึกลงคลังความรู้ได้เลยครับ');
+                    saveTopicWorkspace(topic, {
+                        summary: summaryText
+                    });
+                    renderTopicSummary();
+                    notifySwal('success', 'สรุป "' + topic + '" เสร็จเรียบร้อย!', topic === state.activeTopic ?
+                        'สามารถอ่านสรุปด้านล่างหรือกดบันทึกลงคลังความรู้ได้เลยครับ' :
+                        'เก็บสรุปไว้ในหัวข้อ "' + topic + '" แล้ว กดกลับไปที่หัวข้อนั้นเพื่ออ่านได้เลยครับ');
                 } catch (err) {
                     notifySwal('error', 'สรุปเนื้อหาไม่สำเร็จ', err.message, 'builderAlert');
                 } finally {
                     btn.disabled = false;
-                    btn.textContent = '✨ สรุปเนื้อหารวมจากเอกสารทั้งหมด (AI)';
+                    btn.textContent = '✨ สรุปเอกสารของหัวข้อนี้ (AI)';
                 }
             });
 
@@ -7166,8 +7252,22 @@ await fetch("(link removed)", {
                             del.className = 'topic-chip-del';
                             del.title = 'ลบหัวข้อนี้';
                             del.textContent = '×';
-                            del.addEventListener('click', (e) => {
+                            del.addEventListener('click', async(e) => {
                                 e.stopPropagation();
+                                const docCount = getTopicDocs(t).length;
+                                if (docCount || topicWorkspace[t]) {
+                                    const ok = await confirmSwal('ลบหัวข้อ "' + t + '"?', 'ไฟล์แนบ ' + docCount + ' ไฟล์ เนื้อหาที่วางไว้ และสรุป AI ของหัวข้อนี้จะถูกลบไปด้วย', 'ลบหัวข้อ');
+                                    if (!ok) return;
+                                    if (!(await clearTopicVaultDocs(t))) {
+                                        renderVaultList();
+                                        showAlert('builderAlert', 'ลบเอกสารของหัวข้อนี้ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง', 'error');
+                                        return;
+                                    }
+                                    saveTopicWorkspace(t, {
+                                        notes: '',
+                                        summary: ''
+                                    });
+                                }
                                 state.topics = state.topics.filter(x => x !== t);
                                 if (state.activeTopic === t) {
                                     state.activeTopic = state.topics[0] || 'ติวสอบ ก.พ. 70';
@@ -7211,6 +7311,7 @@ await fetch("(link removed)", {
                     briefBox.classList.remove('visible');
                 }
 
+                syncTopicWorkspace();
                 syncTopicDependentUI();
             }
 
@@ -7783,6 +7884,7 @@ await fetch("(link removed)", {
                 if (Array.isArray(payload.wrongBank)) state.wrongBank = payload.wrongBank;
                 if (Array.isArray(payload.topics) && payload.topics.length) state.topics = payload.topics;
                 if (typeof payload.activeTopic === 'string' && payload.activeTopic.trim()) state.activeTopic = payload.activeTopic.trim();
+                restoreTopicsWithContent();
                 if (payload.topicBriefs && typeof payload.topicBriefs === 'object') state.topicBriefs = payload.topicBriefs;
                 if (Array.isArray(payload.library)) state.library = payload.library;
                 if (payload.settings && typeof payload.settings === 'object') {
@@ -8011,6 +8113,7 @@ await fetch("(link removed)", {
 
             // --- Init ---
             loadState();
+            loadTopicWorkspace();
             applyTheme();
             applyFontScale();
             renderTopicManager();
@@ -8025,7 +8128,16 @@ await fetch("(link removed)", {
             syncTopicDependentUI();
             renderLibrary();
             loadAllVaultDocs().then(docs => {
+                // ไฟล์จากรุ่นก่อนยังไม่มีหัวข้อ ให้ถือเป็นของหัวข้อที่เปิดอยู่
+                docs.filter(d => !d.topic).forEach(d => {
+                    d.topic = state.activeTopic;
+                    runVaultTx('readwrite', store => store.put(d));
+                });
                 savedDocs = docs.concat(savedDocs.filter(d => !docs.some(x => x.id === d.id)));
+                if (restoreTopicsWithContent()) {
+                    saveState();
+                    renderTopicManager();
+                }
                 renderVaultList();
             });
             updateLineSnippet();
