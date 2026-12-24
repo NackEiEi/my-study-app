@@ -2948,16 +2948,241 @@
           font-size: 11.5px;
           color: var(--muted);
         }
-        .ai-summary-box {
-          margin-top: 14px;
-          padding: 14px;
+        /* AI Summary Notebook & Topic Study Sets */
+        .sum-hero {
+          display: flex;
+          align-items: flex-start;
+          justify-content: space-between;
+          flex-wrap: wrap;
+          gap: 12px;
+        }
+        .sum-hero .card-title { margin-bottom: 4px; }
+        .sum-sub {
+          margin: 0;
+          font-size: 13px;
+          color: var(--muted);
+          line-height: 1.6;
+        }
+        .sum-stats {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 8px;
+          margin: 14px 0;
+        }
+        .sum-stat {
+          padding: 10px 8px;
           border-radius: var(--radius-sm);
           background: var(--surface-alt);
           border: 1px solid var(--border);
-          white-space: pre-wrap;
-          font-size: 13.5px;
-          line-height: 1.65;
+          text-align: center;
+          font-size: 12px;
+          color: var(--muted);
         }
+        .sum-stat b {
+          display: block;
+          font-size: 20px;
+          line-height: 1.3;
+          color: var(--ink);
+          font-variant-numeric: tabular-nums;
+        }
+        .sum-stat.pending b { color: var(--warn); }
+        .sum-stat.done b { color: var(--accent); }
+        .sum-prompt {
+          margin: 12px 0;
+          border: 1px solid var(--border);
+          border-radius: var(--radius-sm);
+          background: var(--surface-alt);
+          padding: 10px 14px;
+          font-size: 13px;
+        }
+        .sum-prompt > summary {
+          cursor: pointer;
+          font-weight: 600;
+        }
+        .sum-prompt .textarea {
+          margin: 10px 0 8px;
+          min-height: 110px;
+          font-size: 13px;
+        }
+        .sum-progress {
+          display: none;
+          align-items: center;
+          gap: 12px;
+          margin-top: 12px;
+          padding: 12px 14px;
+          border-radius: var(--radius-sm);
+          background: var(--brand-soft);
+          border: 1px solid var(--border);
+        }
+        .sum-progress.visible { display: flex; }
+        .sum-progress-main {
+          flex: 1;
+          min-width: 0;
+          font-size: 13px;
+          font-weight: 600;
+        }
+        .sum-progress-main span {
+          display: block;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+        .sum-progress .progress-bar { margin: 8px 0 0; }
+        .sum-toolbar {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+          margin-top: 14px;
+        }
+        .ai-summary-box {
+          margin-top: 14px;
+          max-height: 70vh;
+          overflow-y: auto;
+          font-size: 14px;
+          line-height: 1.7;
+        }
+        .sum-day {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          margin: 16px 0 8px;
+          font-size: 12.5px;
+          font-weight: 700;
+          color: var(--muted);
+        }
+        .sum-day:first-child { margin-top: 0; }
+        .sum-day::after {
+          content: "";
+          flex: 1;
+          height: 1px;
+          background: var(--border);
+        }
+        .sum-entry {
+          margin-bottom: 8px;
+          border: 1px solid var(--border);
+          border-radius: var(--radius-sm);
+          background: var(--surface);
+          overflow: hidden;
+        }
+        .sum-entry[open] { border-color: var(--border-strong); }
+        .sum-entry > summary {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 11px 14px;
+          cursor: pointer;
+          list-style: none;
+          background: var(--surface-alt);
+        }
+        .sum-entry > summary::-webkit-details-marker { display: none; }
+        .sum-entry > summary::after {
+          content: "";
+          flex-shrink: 0;
+          width: 7px;
+          height: 7px;
+          margin: -3px 3px 0 auto;
+          border-right: 2px solid var(--muted);
+          border-bottom: 2px solid var(--muted);
+          transform: rotate(45deg);
+        }
+        .sum-entry[open] > summary::after {
+          margin-top: 4px;
+          transform: rotate(225deg);
+        }
+        .sum-entry > summary:focus-visible,
+        .sum-prompt > summary:focus-visible {
+          outline: 2px solid var(--brand-2);
+          outline-offset: -2px;
+        }
+        .sum-entry-title { min-width: 0; }
+        .sum-entry-body {
+          padding: 4px 16px 14px;
+          border-top: 1px solid var(--border);
+          overflow-wrap: anywhere;
+        }
+        .sum-entry-actions {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+          margin-top: 12px;
+        }
+        .sum-entry-prompt {
+          margin-top: 12px;
+          font-size: 12.5px;
+          color: var(--muted);
+        }
+        .sum-entry-prompt summary { cursor: pointer; }
+        .sum-entry-prompt p {
+          margin: 6px 0 0;
+          white-space: pre-wrap;
+        }
+        .md-lite h4 {
+          margin: 16px 0 6px;
+          font-size: 15px;
+          line-height: 1.5;
+          color: var(--brand-2);
+        }
+        .md-lite p { margin: 8px 0; }
+        .md-lite ul { margin: 6px 0; padding-left: 20px; }
+        .md-lite li { margin: 3px 0; }
+        .md-lite li.sub { margin-left: 18px; }
+        .vault-list {
+          max-height: 380px;
+          overflow-y: auto;
+        }
+        .vault-status { font-weight: 600; }
+        .vault-status.done { color: var(--accent); }
+        .vault-status.wait { color: var(--warn); }
+        .lib-card.set-card {
+          border-color: var(--brand-2);
+          background: linear-gradient(180deg, var(--brand-soft), var(--surface) 46%);
+        }
+        .set-card .sum-stat { background: var(--surface); }
+        .set-tabs {
+          display: flex;
+          gap: 6px;
+          margin-bottom: 14px;
+        }
+        .set-tab {
+          flex: 1;
+          min-height: 42px;
+          padding: 8px 6px;
+          border: 1px solid var(--border);
+          border-radius: var(--radius-sm);
+          background: var(--surface-alt);
+          color: var(--muted);
+          font: inherit;
+          font-size: 13.5px;
+          font-weight: 600;
+          cursor: pointer;
+        }
+        .set-tab[aria-selected="true"] {
+          background: var(--brand-soft);
+          border-color: var(--brand-2);
+          color: var(--brand-2);
+        }
+        .set-panel {
+          max-height: 46vh;
+          overflow-y: auto;
+          margin-bottom: 14px;
+          font-size: 14px;
+          line-height: 1.7;
+        }
+        .set-doc-text {
+          max-height: 320px;
+          overflow-y: auto;
+          white-space: pre-wrap;
+          font-size: 13px;
+          margin-top: 10px;
+        }
+        .set-q {
+          padding: 12px 0;
+          border-bottom: 1px solid var(--border);
+        }
+        .set-q:last-of-type { border-bottom: 0; }
+        .set-q ol { margin: 6px 0; padding-left: 24px; }
+        .set-q .right { color: var(--accent); font-weight: 700; }
+        .set-q .why { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
     </style>
     <style data-link-removed-style>
         a[data-link-removed],
@@ -3174,17 +3399,43 @@
                         <button id="generateQuizBtn" class="btn btn-primary btn-block" type="button" style="margin-top: 8px;">
               สร้างข้อสอบและเริ่มติว
             </button>
-                        <button id="summarizeAllBtn" class="btn btn-accent btn-block" type="button" style="margin-top: 8px;">
-                          ✨ สรุปเอกสารของหัวข้อนี้ (AI)
-                        </button>
-                        <div id="aiSummaryWrap" style="display:none;">
-                          <div id="aiSummaryBox" class="ai-summary-box"></div>
-                          <div style="display:flex; gap:8px; margin-top:10px;">
-                            <button id="saveSummaryToKbBtn" class="btn btn-secondary btn-sm" type="button">💾 บันทึกสรุปเข้าคลังความรู้</button>
-                            <button id="hideSummaryBtn" class="btn btn-secondary btn-sm" type="button">ซ่อนสรุป</button>
-                          </div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top: 18px;">
+                    <div class="sum-hero">
+                        <div style="flex:1 1 260px; min-width:0;">
+                            <h3 class="card-title">3. สมุดสรุป AI ของหัวข้อนี้</h3>
+                            <p class="sum-sub">AI อ่านครบทุกไฟล์และสรุปแยกให้ทีละไฟล์ แนบเพิ่มวันไหนก็กดสรุปเฉพาะไฟล์ใหม่ได้ สรุปเดิมไม่หาย</p>
                         </div>
                     </div>
+                    <div class="sum-stats">
+                        <div class="sum-stat"><b id="sumDocCount">0</b>เอกสาร</div>
+                        <div class="sum-stat done"><b id="sumDoneCount">0</b>สรุปที่เก็บไว้</div>
+                        <div class="sum-stat pending"><b id="sumPendingCount">0</b>รอสรุป</div>
+                    </div>
+                    <details class="sum-prompt">
+                        <summary>คำสั่งที่ใช้สรุป (Prompt)</summary>
+                        <textarea id="summaryPromptInput" class="textarea" aria-label="คำสั่งที่ใช้สรุป"></textarea>
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                            <span class="vault-meta">บันทึกอัตโนมัติ แยกตามหัวข้อ และเก็บไว้กับสรุปแต่ละชิ้น</span>
+                            <button id="resetSummaryPromptBtn" class="btn btn-secondary btn-sm" type="button">ใช้คำสั่งเริ่มต้น</button>
+                        </div>
+                    </details>
+                    <button id="summarizeAllBtn" class="btn btn-accent btn-block" type="button">✨ สรุปเอกสารของหัวข้อนี้ (AI)</button>
+                    <div id="sumProgress" class="sum-progress" role="status">
+                        <div class="sum-progress-main">
+                            <span id="sumProgressText"></span>
+                            <div class="progress-bar"><div id="sumProgressFill" class="progress-fill" style="width:0%;"></div></div>
+                        </div>
+                        <button id="stopSummaryBtn" class="btn btn-secondary btn-sm" type="button">หยุด</button>
+                    </div>
+                    <div id="sumToolbar" class="sum-toolbar" style="display:none;">
+                        <button id="saveSummaryToKbBtn" class="btn btn-primary btn-sm" type="button">เก็บหัวข้อนี้เข้าคลังความรู้</button>
+                        <button id="downloadSetBtn" class="btn btn-secondary btn-sm" type="button">ดาวน์โหลดเก็บไว้</button>
+                        <button id="toggleSummariesBtn" class="btn btn-secondary btn-sm" type="button">กาง / ย่อทั้งหมด</button>
+                    </div>
+                    <div id="aiSummaryBox" class="ai-summary-box"></div>
                 </div>
             </div>
 
@@ -3766,6 +4017,27 @@ await fetch("(link removed)", {
             <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
                 <button id="cancelAddLibBtn" class="btn btn-secondary btn-sm" type="button">ยกเลิก</button>
                 <button id="saveLibItemBtn" class="btn btn-primary btn-sm" type="button">บันทึกลงคลังความรู้</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOPIC STUDY SET MODAL -->
+    <div id="setModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="setModalTitle">
+        <div class="modal" style="max-width: 760px;">
+            <div class="modal-head">
+                <h2 id="setModalTitle">ชุดติว</h2>
+                <button id="closeSetBtn" class="icon-btn" type="button" aria-label="ปิดหน้าต่าง">✕</button>
+            </div>
+            <div id="setModalStats"></div>
+            <div class="set-tabs" role="tablist">
+                <button class="set-tab" data-set="summary" role="tab" type="button">สรุป</button>
+                <button class="set-tab" data-set="docs" role="tab" type="button">เอกสาร</button>
+                <button class="set-tab" data-set="quiz" role="tab" type="button">ข้อสอบ</button>
+            </div>
+            <div id="setPanel" class="set-panel" role="tabpanel"></div>
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                <button id="setDownloadBtn" class="btn btn-secondary btn-sm" type="button">ดาวน์โหลดทั้งชุด</button>
+                <button id="setUseBtn" class="btn btn-primary btn-sm" type="button">ไปติวหัวข้อนี้</button>
             </div>
         </div>
     </div>
@@ -4469,7 +4741,6 @@ await fetch("(link removed)", {
                 heif: 'image/heif'
             };
             const MAX_INLINE_BYTES = 8 * 1024 * 1024; // เพดานไฟล์ที่ส่งให้ Gemini อ่านภาพโดยตรง
-            let docDbPromise = null;
             let savedDocs = []; // เอกสารของทุกหัวข้อ [{ id, topic, name, mimeType, size, textContent, base64, addedAt, unsaved? }]
             let lastAddedDocIds = [];
 
@@ -4484,38 +4755,38 @@ await fetch("(link removed)", {
                 return (bytes / 1048576).toFixed(2) + ' MB';
             }
 
-            function openDocDB() {
-                if (docDbPromise) return docDbPromise;
-                docDbPromise = new Promise((resolve) => {
-                    try {
-                        const req = indexedDB.open(DOC_DB_NAME, 1);
-                        req.onupgradeneeded = (e) => {
-                            const db = e.target.result;
-                            if (!db.objectStoreNames.contains(DOC_STORE_NAME)) {
-                                db.createObjectStore(DOC_STORE_NAME, {
+            function idbOpener(dbName, storeNames) {
+                let promise = null;
+                return () => {
+                    if (!promise) promise = new Promise((resolve) => {
+                        try {
+                            const req = indexedDB.open(dbName, 1);
+                            req.onupgradeneeded = (e) => {
+                                const db = e.target.result;
+                                storeNames.filter(n => !db.objectStoreNames.contains(n)).forEach(n => db.createObjectStore(n, {
                                     keyPath: 'id'
-                                });
-                            }
-                        };
-                        req.onsuccess = (e) => resolve(e.target.result);
-                        req.onerror = () => resolve(null);
-                    } catch (e) {
-                        resolve(null);
-                    }
-                });
-                return docDbPromise;
+                                }));
+                            };
+                            req.onsuccess = (e) => resolve(e.target.result);
+                            req.onerror = () => resolve(null);
+                        } catch (e) {
+                            resolve(null);
+                        }
+                    });
+                    return promise;
+                };
             }
 
             // คืนค่า { ok, result } เสมอ (พื้นที่เต็มจะยิง onabort ไม่ใช่ onerror จึงต้องดักทั้งคู่)
-            async function runVaultTx(mode, action) {
-                const db = await openDocDB();
+            async function runIdbTx(openDb, storeName, mode, action) {
+                const db = await openDb();
                 if (!db) return {
                     ok: false
                 };
                 return new Promise((resolve) => {
                     try {
-                        const tx = db.transaction(DOC_STORE_NAME, mode);
-                        const req = action(tx.objectStore(DOC_STORE_NAME));
+                        const tx = db.transaction(storeName, mode);
+                        const req = action(tx.objectStore(storeName));
                         tx.oncomplete = () => resolve({
                             ok: true,
                             result: req.result
@@ -4529,6 +4800,12 @@ await fetch("(link removed)", {
                         });
                     }
                 });
+            }
+
+            const openDocDB = idbOpener(DOC_DB_NAME, [DOC_STORE_NAME]);
+
+            function runVaultTx(mode, action) {
+                return runIdbTx(openDocDB, DOC_STORE_NAME, mode, action);
             }
 
             async function loadAllVaultDocs() {
@@ -4563,6 +4840,7 @@ await fetch("(link removed)", {
                 const head = document.getElementById('vaultHeader');
                 const lbl = document.getElementById('vaultCountLabel');
                 if (!list || !head) return;
+                renderSummaryStatus();
                 const docs = getTopicDocs();
                 if (!docs.length) {
                     head.style.display = 'none';
@@ -4580,7 +4858,8 @@ await fetch("(link removed)", {
                         '<span class="vault-ext">' + escapeHtml(ext) + '</span>' +
                         '<div style="min-width:0;">' +
                         '<div class="vault-name" title="' + escapeHtml(doc.name) + '">' + escapeHtml(doc.name) + '</div>' +
-                        '<div class="vault-meta">' + formatBytes(doc.size) + ' • ' + (doc.unsaved ? 'ใช้ได้เฉพาะรอบนี้ (บันทึกลงเครื่องไม่ได้)' : 'เก็บถาวรแล้ว') + '</div>' +
+                        '<div class="vault-meta">' + formatBytes(doc.size) + ' • ' + (doc.unsaved ? 'ใช้ได้เฉพาะรอบนี้ (บันทึกลงเครื่องไม่ได้)' : 'เก็บถาวรแล้ว') + ' • ' +
+                        (getDocSummary(doc) ? '<span class="vault-status done">สรุปแล้ว ✓</span>' : '<span class="vault-status wait">รอสรุป</span>') + '</div>' +
                         '</div>' +
                         '</div>' +
                         '<button class="btn btn-danger-soft btn-sm vault-del-btn" data-id="' + escapeHtml(doc.id) + '" type="button">ลบ</button>' +
@@ -4592,29 +4871,40 @@ await fetch("(link removed)", {
                     btn.addEventListener('click', async() => {
                         const ok = await deleteVaultDoc(btn.dataset.id);
                         renderVaultList();
+                        renderTopicSummary();
                         if (!ok) showAlert('builderAlert', 'ลบเอกสารไม่สำเร็จ กรุณาลองใหม่อีกครั้ง', 'error');
                     });
                 });
             }
 
+            // อ่านครบทุกหน้า; looksScanned = มีตัวอักษรน้อยมากเมื่อเทียบกับจำนวนหน้า ควรให้ Gemini อ่านจากภาพแทน
             async function extractPdfText(buf) {
-                if (!window.pdfjsLib) return '';
+                const none = {
+                    text: '',
+                    looksScanned: true
+                };
+                if (!window.pdfjsLib) return none;
                 try {
                     window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
                     const pdf = await window.pdfjsLib.getDocument({
                         data: buf.slice(0)
                     }).promise;
-                    let text = '';
-                    for (let p = 1; p <= Math.min(pdf.numPages, 25); p++) {
+                    const pages = [];
+                    for (let p = 1; p <= pdf.numPages; p++) {
                         const page = await pdf.getPage(p);
                         const content = await page.getTextContent();
-                        text += content.items.map(it => it.str).join(' ') + '\n';
+                        pages.push(content.items.map(it => it.str).join(' '));
+                        page.cleanup();
                     }
-                    text = text.trim();
-                    // ข้อความสั้นมาก = ไฟล์สแกน ให้ส่งภาพ PDF ไปให้ Gemini อ่านแทน (เกณฑ์เดิมของแอป)
-                    return text.length > 30 ? text : '';
+                    const pageCount = pdf.numPages;
+                    pdf.destroy();
+                    const text = pages.join('\n').trim();
+                    return text.length > 30 ? {
+                        text,
+                        looksScanned: text.length < pageCount * 40
+                    } : none;
                 } catch (_) {
-                    return '';
+                    return none;
                 }
             }
 
@@ -4638,8 +4928,11 @@ await fetch("(link removed)", {
                 } else if (ext === 'pdf' || IMAGE_MIME[ext]) {
                     const buf = await file.arrayBuffer();
                     mimeType = IMAGE_MIME[ext] || 'application/pdf';
-                    if (ext === 'pdf') textContent = await extractPdfText(buf);
                     if (file.size <= MAX_INLINE_BYTES) base64 = arrayBufferToBase64(buf);
+                    if (ext === 'pdf') {
+                        const pdf = await extractPdfText(buf);
+                        if (!pdf.looksScanned || !base64) textContent = pdf.text;
+                    }
                     if (!textContent && !base64) throw new Error('ไฟล์ภาพ/สแกนใหญ่เกิน 8 MB');
                 } else {
                     throw new Error('ไม่รองรับไฟล์ชนิดนี้');
@@ -4653,8 +4946,14 @@ await fetch("(link removed)", {
                     size: file.size,
                     textContent,
                     base64,
+                    fullText: true,
                     addedAt: Date.now()
                 };
+            }
+
+            // รายชื่อยาว ๆ ย่อเหลือไม่กี่ชื่อ แล้วบอกจำนวนที่เหลือ
+            function summarizeNames(names, max) {
+                return names.slice(0, max).join(', ') + (names.length > max ? ' และอีก ' + (names.length - max) + ' รายการ' : '');
             }
 
             async function handleMultipleFilesAdded(fileList) {
@@ -4673,6 +4972,9 @@ await fetch("(link removed)", {
                     fileStatusText.textContent = 'กำลังอ่านไฟล์ (' + (i + 1) + '/' + files.length + '): ' + file.name + '...';
                     try {
                         const doc = await readFileToVaultDoc(file, topic);
+                        if (getTopicDocs(topic).some(d => d.name === doc.name && d.size === doc.size && d.textContent === doc.textContent && d.base64 === doc.base64)) {
+                            throw new Error('มีไฟล์นี้ในหัวข้อนี้อยู่แล้ว');
+                        }
                         if (!(await saveVaultDoc(doc))) unsavedCount++;
                         added.push(doc);
                     } catch (err) {
@@ -4686,14 +4988,14 @@ await fetch("(link removed)", {
                 renderVaultList();
 
                 if (added.length && stillHere) {
-                    fileStatusText.textContent = 'เพิ่มล่าสุด ' + added.length + ' ไฟล์: ' + added.map(d => d.name).join(', ');
+                    fileStatusText.textContent = 'เพิ่มล่าสุด ' + added.length + ' ไฟล์: ' + summarizeNames(added.map(d => d.name), 3);
                 } else {
                     fileStatus.classList.remove('visible');
                 }
 
                 const needsAi = added.filter(d => !d.textContent).length;
                 if (failed.length) {
-                    showAlert('builderAlert', 'เพิ่มไม่สำเร็จ ' + failed.length + ' ไฟล์: ' + failed.join(', '), 'error');
+                    showAlert('builderAlert', 'เพิ่มไม่สำเร็จ ' + failed.length + ' ไฟล์: ' + summarizeNames(failed, 5), 'error');
                 } else if (needsAi) {
                     showAlert('builderAlert', state.settings.geminiKey ?
                         'พบไฟล์ภาพ/PDF สแกน ' + needsAi + ' ไฟล์ ระบบจะส่งให้ Gemini AI อ่านภาพโดยตรงเมื่อกดสร้างข้อสอบหรือสรุป' :
@@ -4701,7 +5003,7 @@ await fetch("(link removed)", {
                 }
 
                 if (!added.length) {
-                    notifySwal('error', 'เพิ่มเอกสารไม่สำเร็จ', failed.join(', '));
+                    notifySwal('error', 'เพิ่มเอกสารไม่สำเร็จ', summarizeNames(failed, 5));
                 } else if (unsavedCount) {
                     notifySwal('warning', 'เพิ่มเอกสารแล้ว แต่เก็บถาวรไม่ได้ ' + unsavedCount + ' ไฟล์', 'พื้นที่จัดเก็บของเบราว์เซอร์อาจเต็มหรือถูกปิดไว้ ไฟล์เหล่านี้ใช้ได้จนกว่าจะปิดหรือรีเฟรชหน้าเว็บครับ');
                 } else {
@@ -4711,10 +5013,11 @@ await fetch("(link removed)", {
 
             document.getElementById('clearAllDocsBtn').addEventListener('click', async() => {
                 const topic = state.activeTopic;
-                const ok = await confirmSwal('ลบเอกสารทั้งหมดในหัวข้อนี้?', 'จะลบไฟล์แนบ ' + getTopicDocs(topic).length + ' ไฟล์ของหัวข้อ "' + topic + '" (ไฟล์ของหัวข้ออื่นไม่ถูกลบ)', 'ลบทั้งหมด');
+                const ok = await confirmSwal('ลบเอกสารทั้งหมดในหัวข้อนี้?', 'จะลบไฟล์แนบ ' + getTopicDocs(topic).length + ' ไฟล์ของหัวข้อ "' + topic + '" รวมถึงในชุดติวที่คลังความรู้ (สรุป AI ที่ทำไว้แล้วและไฟล์ของหัวข้ออื่นไม่ถูกลบ)', 'ลบทั้งหมด');
                 if (!ok) return;
                 const cleared = await clearTopicVaultDocs(topic);
                 renderVaultList();
+                renderTopicSummary();
                 if (cleared) {
                     fileStatus.classList.remove('visible');
                     hideAlert('builderAlert');
@@ -4727,22 +5030,198 @@ await fetch("(link removed)", {
                 return getTopicDocs().map(d => d.textContent).filter(Boolean).join('\n\n');
             }
 
-            // รวมทุกไฟล์ของหัวข้อที่เลือก ส่งเข้า Gemini API (ใช้ทั้งตอนสรุปรวม และตอนออกข้อสอบ)
+            // รวมทุกไฟล์ของหัวข้อที่เลือก ส่งเข้า Gemini ตอนออกข้อสอบ โดยเฉลี่ยพื้นที่ให้ทุกไฟล์
+            // ไฟล์ที่ยาวเกินส่วนแบ่งจะใช้สรุป AI ของไฟล์นั้นแทน คืนค่าชื่อไฟล์ที่ส่งไม่ได้
             function appendVaultDocsToGeminiParts(parts) {
-                for (const doc of getTopicDocs()) {
-                    if (doc.textContent) {
-                        parts.push({
-                            text: '--- เอกสารแนบ: ' + doc.name + ' ---\n' + doc.textContent.slice(0, 40000)
-                        });
-                    } else if (doc.base64) {
+                const docs = getTopicDocs();
+                const share = Math.max(1500, Math.min(40000, Math.floor(400000 / Math.max(1, docs.length))));
+                let inlineLeft = 14 * 1024 * 1024;
+                const skipped = [];
+                for (const doc of docs) {
+                    const summary = getDocSummary(doc);
+                    if (!doc.textContent && doc.base64.length <= inlineLeft) {
+                        inlineLeft -= doc.base64.length;
                         parts.push({
                             inlineData: {
                                 mimeType: doc.mimeType,
                                 data: doc.base64
                             }
                         });
+                    } else if (doc.textContent || summary) {
+                        const useSummary = summary && (!doc.textContent || doc.textContent.length > share);
+                        parts.push({
+                            text: '--- เอกสารแนบ: ' + doc.name + ' ---\n' + (useSummary ? summary.text : doc.textContent).slice(0, share)
+                        });
+                    } else {
+                        skipped.push(doc.name);
                     }
                 }
+                return skipped;
+            }
+
+            // --- สมุดสรุป AI + ประวัติข้อสอบ (IndexedDB แยกฐานจากไฟล์แนบ) ---
+            const STUDY_DB_NAME = 'GP70_StudyRecords';
+            const DEFAULT_SUMMARY_PROMPT = 'คุณคือติวเตอร์มืออาชีพ กรุณาอ่านเอกสารนี้ให้ครบทั้งหมด แล้วสรุปเนื้อหาสำคัญเป็นภาษาไทยแบบอ่านง่าย แบ่งหัวข้อชัดเจน พร้อมจุดออกสอบบ่อยและคีย์เวิร์ดที่ต้องจำ ใช้เฉพาะข้อมูลที่มีในเอกสาร จัดรูปแบบด้วยหัวข้อ (##) และรายการ (-) เท่านั้น ไม่ใช้ตาราง';
+            const SUMMARY_CHUNK_CHARS = 120000; // เอกสารยาวกว่านี้จะแบ่งอ่านเป็นตอน ๆ จนครบ
+            let savedSummaries = []; // [{ id, topic, kind: 'doc'|'notes'|'legacy', docId, name, text, prompt, source?, createdAt }]
+            let savedQuizzes = []; // [{ id, topic, questions, createdAt }]
+            let summaryRun = null; // { topic, done, total, cancelled } ระหว่างที่ AI กำลังสรุป
+
+            const openStudyDB = idbOpener(STUDY_DB_NAME, ['summaries', 'quizzes']);
+
+            function runStudyTx(storeName, mode, action) {
+                return runIdbTx(openStudyDB, storeName, mode, action);
+            }
+
+            async function loadStudyRecords() {
+                const [s, q] = await Promise.all(['summaries', 'quizzes'].map(n => runStudyTx(n, 'readonly', store => store.getAll())));
+                const merge = (stored, current) => (stored.result || []).concat(current.filter(c => !(stored.result || []).some(x => x.id === c.id)))
+                    .sort((a, b) => a.createdAt - b.createdAt);
+                savedSummaries = merge(s, savedSummaries);
+                savedQuizzes = merge(q, savedQuizzes);
+                // ย้ายสรุปรวมก้อนเดียวจากรุ่นก่อนเข้าสมุดสรุป
+                for (const topic of Object.keys(topicWorkspace)) {
+                    const old = topicWorkspace[topic].summary;
+                    if (!old) continue;
+                    const saved = await addSummary({
+                        topic,
+                        kind: 'legacy',
+                        name: 'สรุปรวมเดิมของหัวข้อนี้',
+                        text: old,
+                        prompt: ''
+                    });
+                    if (saved) saveTopicWorkspace(topic, {
+                        summary: ''
+                    });
+                }
+            }
+
+            function newRecordId(prefix) {
+                return prefix + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+            }
+
+            async function addSummary(entry) {
+                const full = Object.assign({
+                    id: newRecordId('sum_'),
+                    createdAt: Date.now()
+                }, entry);
+                const res = await runStudyTx('summaries', 'readwrite', store => store.put(full));
+                savedSummaries.push(full);
+                return res.ok;
+            }
+
+            async function deleteSummary(id) {
+                await runStudyTx('summaries', 'readwrite', store => store.delete(id));
+                savedSummaries = savedSummaries.filter(s => s.id !== id);
+            }
+
+            async function addQuizRecord(topic, questions) {
+                const record = {
+                    id: newRecordId('quiz_'),
+                    topic,
+                    questions,
+                    createdAt: Date.now()
+                };
+                savedQuizzes.push(record);
+                await runStudyTx('quizzes', 'readwrite', store => store.put(record));
+            }
+
+            async function deleteQuizRecord(id) {
+                await runStudyTx('quizzes', 'readwrite', store => store.delete(id));
+                savedQuizzes = savedQuizzes.filter(q => q.id !== id);
+            }
+
+            async function clearTopicRecords(topic) {
+                for (const s of getTopicSummaries(topic)) await deleteSummary(s.id);
+                for (const q of getTopicQuizzes(topic)) await deleteQuizRecord(q.id);
+            }
+
+            function getTopicSummaries(topic) {
+                return savedSummaries.filter(s => s.topic === topic);
+            }
+
+            function getTopicQuizzes(topic) {
+                return savedQuizzes.filter(q => q.topic === topic);
+            }
+
+            function getTopicNotes(topic) {
+                return ((topicWorkspace[topic] && topicWorkspace[topic].notes) || '').trim();
+            }
+
+            function getDocSummary(doc) {
+                return savedSummaries.find(s => s.docId === doc.id);
+            }
+
+            // งานที่ยังไม่เคยสรุป: ไฟล์ใหม่ และข้อความในช่องเนื้อหาที่ไม่ซ้ำกับที่เคยสรุปไปแล้ว
+            function getPendingSummaryJobs(topic) {
+                const jobs = getTopicDocs(topic).filter(d => !getDocSummary(d)).map(d => ({
+                    kind: 'doc',
+                    docId: d.id,
+                    name: d.name
+                }));
+                const notes = getTopicNotes(topic);
+                if (notes && !getTopicSummaries(topic).some(s => s.source === notes)) jobs.push({
+                    kind: 'notes',
+                    name: 'ข้อความที่วางไว้',
+                    source: notes
+                });
+                return jobs;
+            }
+
+            function thaiDayOf(timestamp) {
+                return formatThaiDateOnly(toDateKey(new Date(timestamp)));
+            }
+
+            // แปลง Markdown พื้นฐานจาก AI เป็น HTML (escape ก่อนเสมอ)
+            function renderMarkdownLite(text) {
+                const inline = s => s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+                let html = '';
+                let inList = false;
+                escapeHtml(text).split('\n').forEach(raw => {
+                    const line = raw.trim();
+                    const bullet = line.match(/^(?:[-*•])\s+(.*)$/);
+                    if (inList && !bullet) {
+                        html += '</ul>';
+                        inList = false;
+                    }
+                    if (bullet) {
+                        if (!inList) html += '<ul>';
+                        inList = true;
+                        html += '<li' + (/^\s{2,}/.test(raw) ? ' class="sub"' : '') + '>' + inline(bullet[1]) + '</li>';
+                    } else if (/^#{1,6}\s/.test(line)) {
+                        html += '<h4>' + inline(line.replace(/^#+\s*/, '')) + '</h4>';
+                    } else if (line && !/^([-*_])\1{2,}$/.test(line)) {
+                        html += '<p>' + inline(line) + '</p>';
+                    }
+                });
+                return html + (inList ? '</ul>' : '');
+            }
+
+            function summaryEntriesHtml(entries, openIds, editable) {
+                let day = '';
+                return entries.slice().sort((a, b) => b.createdAt - a.createdAt).map(s => {
+                    const label = thaiDayOf(s.createdAt);
+                    const head = label !== day ? '<div class="sum-day">สรุปเมื่อ' + label + '</div>' : '';
+                    day = label;
+                    const canRedo = s.kind === 'notes' || savedDocs.some(d => d.id === s.docId);
+                    const ext = s.kind === 'doc' ? (s.name.split('.').pop() || 'FILE').slice(0, 4) : (s.kind === 'notes' ? 'โน้ต' : 'รวม');
+                    return head +
+                        '<details class="sum-entry" data-id="' + escapeHtml(s.id) + '"' + (openIds.includes(s.id) ? ' open' : '') + '>' +
+                        '<summary><span class="vault-ext">' + escapeHtml(ext) + '</span>' +
+                        '<div class="sum-entry-title"><div class="vault-name">' + escapeHtml(s.name) + '</div>' +
+                        '<div class="vault-meta">' + s.text.length.toLocaleString() + ' ตัวอักษร' + (s.kind === 'doc' && !canRedo ? ' • ไม่มีไฟล์ต้นฉบับในเครื่องนี้' : '') + '</div></div></summary>' +
+                        '<div class="sum-entry-body"><div class="md-lite">' + renderMarkdownLite(s.text) + '</div>' +
+                        (s.prompt ? '<details class="sum-entry-prompt"><summary>Prompt ที่ใช้สรุปชิ้นนี้</summary><p>' + escapeHtml(s.prompt) + '</p></details>' : '') +
+                        '<div class="sum-entry-actions">' +
+                        '<button class="btn btn-secondary btn-sm" data-act="copy" type="button">คัดลอก</button>' +
+                        (editable && canRedo ? '<button class="btn btn-secondary btn-sm" data-act="redo" type="button">สรุปใหม่</button>' : '') +
+                        (editable ? '<button class="btn btn-danger-soft btn-sm" data-act="delete" type="button">ลบสรุปนี้</button>' : '') +
+                        '</div></div></details>';
+                }).join('');
+            }
+
+            function getOpenEntryIds(box) {
+                return Array.from(box.querySelectorAll('.sum-entry[open]')).map(el => el.dataset.id);
             }
 
             // --- Mode Selector ---
@@ -4774,12 +5253,12 @@ await fetch("(link removed)", {
             // --- Unlimited Source Text Counter, Auto-Save & Clear ---
             const LEGACY_NOTES_KEY = 'gp70_pasted_notes_v2'; // รุ่นก่อน: โน้ตช่องเดียวรวมทุกหัวข้อ
             const TOPIC_WORKSPACE_KEY = 'gp70_topic_workspace_v1';
-            let topicWorkspace = {}; // { [topic]: { notes, summary } }
+            let topicWorkspace = {}; // { [topic]: { notes, prompt } } (summary = สรุปก้อนเดียวจากรุ่นก่อน ย้ายเข้าสมุดสรุปแล้ว)
             let shownWorkspaceTopic = null;
 
             function saveTopicWorkspace(topic, changes) {
                 topicWorkspace[topic] = Object.assign({}, topicWorkspace[topic], changes);
-                if (!topicWorkspace[topic].notes && !topicWorkspace[topic].summary) delete topicWorkspace[topic];
+                if (!topicWorkspace[topic].notes && !topicWorkspace[topic].summary && !topicWorkspace[topic].prompt) delete topicWorkspace[topic];
                 try {
                     localStorage.setItem(TOPIC_WORKSPACE_KEY, JSON.stringify(topicWorkspace));
                     return true;
@@ -4804,13 +5283,6 @@ await fetch("(link removed)", {
                 } catch (_) { /* memory-only fallback */ }
             }
 
-            function renderTopicSummary() {
-                const own = topicWorkspace[state.activeTopic];
-                const summary = (own && own.summary) || '';
-                document.getElementById('aiSummaryBox').textContent = summary;
-                document.getElementById('aiSummaryWrap').style.display = summary ? 'block' : 'none';
-            }
-
             // เรียกจาก renderTopicManager ทุกครั้ง: เมื่อหัวข้อเปลี่ยน ให้สลับไฟล์ เนื้อหา และสรุปไปเป็นของหัวข้อนั้น
             function syncTopicWorkspace() {
                 const topic = state.activeTopic;
@@ -4831,7 +5303,7 @@ await fetch("(link removed)", {
             // หัวข้อที่มีไฟล์หรือเนื้อหาค้างอยู่ต้องมีให้กดเลือกเสมอ (เช่น หลังกู้คืน JSON สำรอง)
             function restoreTopicsWithContent() {
                 let changed = false;
-                savedDocs.map(d => d.topic).concat(Object.keys(topicWorkspace)).forEach(t => {
+                [savedDocs, savedSummaries, savedQuizzes].flatMap(list => list.map(x => x.topic)).concat(Object.keys(topicWorkspace)).forEach(t => {
                     if (!state.topics.includes(t)) {
                         state.topics.push(t);
                         changed = true;
@@ -4849,6 +5321,7 @@ await fetch("(link removed)", {
                 saveTopicWorkspace(state.activeTopic, {
                     notes: sourceTextEl.value
                 });
+                renderSummaryStatus();
             }
             if (sourceTextEl) sourceTextEl.addEventListener('input', updateSourceCharCount);
             const clearNotesBtn = document.getElementById('clearNotesBtn');
@@ -5033,6 +5506,8 @@ await fetch("(link removed)", {
             // ลองทีละรุ่นตามลำดับ ถ้า Google ปิดรุ่นหรือโควตาเต็มจะข้ามไปรุ่นถัดไป เปลี่ยนรุ่นในอนาคตแก้ที่บรรทัดนี้ที่เดียว
             const GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
 
+            const unavailableModels = new Set(); // คีย์+รุ่น ที่ใช้ไม่ได้ในรอบเปิดหน้านี้
+
             async function callGemini(parts, generationConfig) {
                 const body = JSON.stringify(Object.assign({
                     contents: [{
@@ -5041,28 +5516,51 @@ await fetch("(link removed)", {
                 }, generationConfig ? {
                     generationConfig
                 } : {}));
+                const apiKey = (state.settings.geminiKey || '').trim();
+                const available = GEMINI_MODELS.filter(m => !unavailableModels.has(apiKey + m));
                 let lastError = null;
-                for (const model of GEMINI_MODELS) {
-                    const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            // ส่งคีย์ทาง header ไม่ใส่ใน URL เพื่อไม่ให้คีย์โผล่ในข้อความ error ของ Console
-                            'x-goog-api-key': (state.settings.geminiKey || '').trim()
-                        },
-                        body
-                    });
+                let retryMs = 0;
+                for (const model of (available.length ? available : GEMINI_MODELS)) {
+                    let resp;
+                    try {
+                        resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                // ส่งคีย์ทาง header ไม่ใส่ใน URL เพื่อไม่ให้คีย์โผล่ในข้อความ error ของ Console
+                                'x-goog-api-key': apiKey
+                            },
+                            body
+                        });
+                    } catch (_) {
+                        throw Object.assign(new Error('เชื่อมต่อ Gemini ไม่ได้ กรุณาเช็กอินเทอร์เน็ต'), {
+                            stopAll: true
+                        });
+                    }
                     if (resp.ok) {
                         const data = await resp.json();
                         return (data.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
                     }
-                    let detail = '';
+                    let error = {};
                     try {
-                        detail = (await resp.json()).error?.message || '';
+                        error = (await resp.json()).error || {};
                     } catch (_) { /* ไม่มีรายละเอียดจาก API */ }
-                    lastError = new Error('Gemini API ตอบกลับสถานะ ' + resp.status + (detail ? ': ' + detail : ''));
-                    if (![404, 429, 503].includes(resp.status)) break;
+                    const detail = error.message || '';
+                    const details = JSON.stringify(error.details || []);
+                    const dailyLimit = resp.status === 429 && details.includes('PerDay');
+                    if (resp.status === 404 || dailyLimit) {
+                        unavailableModels.add(apiKey + model); // ไม่เสียเวลาลองรุ่นนี้ซ้ำทุกไฟล์
+                    } else if ([429, 500, 503].includes(resp.status)) {
+                        const hinted = details.match(/"retryDelay":"([\d.]+)s"/);
+                        const wait = hinted ? Math.min(90, Number(hinted[1]) + 1) * 1000 : 20000;
+                        retryMs = retryMs ? Math.min(retryMs, wait) : wait;
+                    }
+                    lastError = new Error(dailyLimit ? 'โควตา Gemini ของวันนี้หมดแล้ว' : 'Gemini API ตอบกลับสถานะ ' + resp.status + (detail ? ': ' + detail : ''));
+                    // คีย์ผิดหรือโควตาหมด: ไฟล์อื่นก็จะพลาดเหมือนกัน
+                    lastError.stopAll = [401, 403, 404, 429, 500, 503].includes(resp.status) || /api key/i.test(detail);
+                    if (![404, 429, 500, 503].includes(resp.status)) break;
                 }
+                lastError.retryMs = retryMs;
                 throw lastError;
             }
 
@@ -5093,7 +5591,10 @@ await fetch("(link removed)", {
                         text: 'เนื้อหาเอกสารและแนวข้อสอบ:\n' + text.slice(0, 120000)
                     });
                 }
-                appendVaultDocsToGeminiParts(parts);
+                const skipped = appendVaultDocsToGeminiParts(parts);
+                if (skipped.length) {
+                    showAlert('builderAlert', 'ไฟล์สแกน/ภาพรวมกันใหญ่เกินไป ข้อสอบชุดนี้จึงไม่ได้ใช้ ' + summarizeNames(skipped, 3) + ' (กดสรุป AI ก่อน แล้วระบบจะใช้สรุปแทนได้)', 'info');
+                }
 
                 const rawText = await callGemini(parts, {
                     responseMimeType: 'application/json'
@@ -5123,6 +5624,7 @@ await fetch("(link removed)", {
             const generateQuizBtn = document.getElementById('generateQuizBtn');
             generateQuizBtn.addEventListener('click', async() => {
                 hideAlert('builderAlert');
+                const quizTopic = state.activeTopic;
                 const userNotes = sourceTextEl.value.trim();
                 const mergeToggle = document.getElementById('mergeTopicContextToggle');
                 const activeBrief = state.topicBriefs[state.activeTopic];
@@ -5175,6 +5677,7 @@ await fetch("(link removed)", {
                         questions = generateLocalQuestions(localText, mcqCount, writtenCount, subjectOverride);
                     }
 
+                    await addQuizRecord(quizTopic, questions);
                     const mins = Math.max(1, parseInt(document.getElementById('mockMinutes').value, 10) || 15);
                     startQuizSession(questions, selectedMode, mins * 60, false);
                 } catch (err) {
@@ -5185,69 +5688,267 @@ await fetch("(link removed)", {
                 }
             });
 
-            // --- AI Summary of All Documents ---
-            document.getElementById('summarizeAllBtn').addEventListener('click', async() => {
-                const apiKey = (state.settings.geminiKey || '').trim();
-                const pasted = sourceTextEl.value.trim();
-                if (!getTopicDocs().length && !pasted) {
-                    notifySwal('warning', 'หัวข้อนี้ยังไม่มีเอกสารหรือเนื้อหา', 'กรุณาแนบไฟล์หรือวางข้อความก่อนกดสรุปครับ', 'builderAlert');
+            // --- AI Summary: อ่านครบทุกไฟล์ สรุปแยกทีละไฟล์ และจำไว้ตลอด ---
+            const summaryBox = document.getElementById('aiSummaryBox');
+            const summarizeBtn = document.getElementById('summarizeAllBtn');
+            const summaryPromptInput = document.getElementById('summaryPromptInput');
+
+            function getSummaryPrompt(topic) {
+                return ((topicWorkspace[topic] && topicWorkspace[topic].prompt) || '').trim() || DEFAULT_SUMMARY_PROMPT;
+            }
+
+            // ตัวเลขและปุ่ม (เบา เรียกได้ทุกครั้งที่พิมพ์)
+            function renderSummaryStatus() {
+                const topic = state.activeTopic;
+                const pending = getPendingSummaryJobs(topic).length;
+                const entries = getTopicSummaries(topic).length;
+                document.getElementById('sumDocCount').textContent = getTopicDocs(topic).length;
+                document.getElementById('sumDoneCount').textContent = entries;
+                document.getElementById('sumPendingCount').textContent = pending;
+                document.getElementById('sumToolbar').style.display = entries ? 'flex' : 'none';
+
+                const running = !!summaryRun;
+                summarizeBtn.disabled = running;
+                summarizeBtn.textContent = running ? '⏳ AI กำลังสรุป...' :
+                    (pending ? '✨ สรุป ' + pending + ' รายการที่ยังไม่ได้สรุป (AI)' : (entries ? '✓ สรุปครบทุกไฟล์แล้ว' : '✨ สรุปเอกสารของหัวข้อนี้ (AI)'));
+                document.getElementById('sumProgress').classList.toggle('visible', running);
+                if (running) {
+                    document.getElementById('sumProgressText').textContent = summaryRun.label;
+                    document.getElementById('sumProgressFill').style.width = Math.round(summaryRun.done / summaryRun.total * 100) + '%';
+                    document.getElementById('stopSummaryBtn').disabled = summaryRun.cancelled;
+                }
+            }
+
+            function renderTopicSummary() {
+                const entries = getTopicSummaries(state.activeTopic);
+                const openIds = getOpenEntryIds(summaryBox);
+                summaryBox.innerHTML = entries.length ?
+                    summaryEntriesHtml(entries, entries.length === 1 ? [entries[0].id] : openIds, true) :
+                    '<div class="empty-state"><h3>ยังไม่มีสรุปในหัวข้อนี้</h3><p>แนบไฟล์ด้านบนแล้วกดสรุป วันหลังเจอไฟล์เพิ่มก็แนบแล้วกดอีกครั้งได้ สรุปเดิมจะยังอยู่ครบ</p></div>';
+                summaryPromptInput.value = getSummaryPrompt(state.activeTopic);
+                renderSummaryStatus();
+            }
+
+            // ไฟล์ PDF ที่แนบจากรุ่นก่อนเก็บข้อความไว้แค่ 25 หน้าแรก ให้อ่านใหม่จากต้นฉบับให้ครบก่อนสรุป
+            async function ensureFullDocText(doc) {
+                if (doc.fullText || doc.mimeType !== 'application/pdf' || !doc.textContent || !doc.base64) return;
+                const bin = atob(doc.base64);
+                const bytes = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                const pdf = await extractPdfText(bytes.buffer);
+                if (!pdf.text) return;
+                doc.textContent = pdf.text;
+                doc.fullText = true;
+                if (!doc.unsaved) await runVaultTx('readwrite', store => store.put(doc));
+            }
+
+            // เรียก Gemini โดยรอแล้วลองใหม่เองเมื่อชนโควตาต่อนาที
+            async function callGeminiPatiently(parts, run, label) {
+                for (let attempt = 1;; attempt++) {
+                    try {
+                        return await callGemini(parts);
+                    } catch (err) {
+                        if (!err.retryMs || attempt >= 5) throw err;
+                        const until = Date.now() + err.retryMs;
+                        while (Date.now() < until) {
+                            if (run.cancelled) throw err;
+                            run.label = 'รอโควตา Gemini อีก ' + Math.ceil((until - Date.now()) / 1000) + ' วินาที • ' + label;
+                            renderSummaryStatus();
+                            await new Promise(r => setTimeout(r, 500));
+                        }
+                        run.label = label;
+                        renderSummaryStatus();
+                    }
+                }
+            }
+
+            async function summarizeOne(job, prompt, run, label) {
+                const intro = prompt + '\n\nหัวข้อติว: ' + run.topic + '\nชื่อเอกสาร: ' + job.name;
+                let text = job.source || '';
+                if (job.kind === 'doc') {
+                    const doc = savedDocs.find(d => d.id === job.docId);
+                    if (!doc) return null; // ถูกลบระหว่างรอคิว
+                    await ensureFullDocText(doc);
+                    text = doc.textContent;
+                    if (!text) {
+                        return callGeminiPatiently([{
+                            text: intro
+                        }, {
+                            inlineData: {
+                                mimeType: doc.mimeType,
+                                data: doc.base64
+                            }
+                        }], run, label);
+                    }
+                }
+                const total = Math.ceil(text.length / SUMMARY_CHUNK_CHARS);
+                const results = [];
+                for (let i = 0; i < total; i++) {
+                    if (run.cancelled) return null;
+                    const partLabel = total > 1 ? label + ' (ตอน ' + (i + 1) + '/' + total + ')' : label;
+                    run.label = partLabel;
+                    renderSummaryStatus();
+                    const out = await callGeminiPatiently([{
+                        text: intro + (total > 1 ? '\n(เอกสารยาว นี่คือตอนที่ ' + (i + 1) + ' จาก ' + total + ')' : '')
+                    }, {
+                        text: '--- เนื้อหาเอกสาร ---\n' + text.slice(i * SUMMARY_CHUNK_CHARS, (i + 1) * SUMMARY_CHUNK_CHARS)
+                    }], run, partLabel);
+                    if (!out) return '';
+                    results.push(total > 1 ? '## ตอนที่ ' + (i + 1) + ' จาก ' + total + '\n' + out : out);
+                }
+                return results.join('\n\n');
+            }
+
+            async function runSummaryJobs(topic, jobs, replaceId) {
+                if (summaryRun) return;
+                if (!(state.settings.geminiKey || '').trim()) {
+                    notifySwal('info', 'ยังไม่ได้ใส่ Gemini API Key', 'กรุณากดไอคอนฟันเฟือง ⚙️ มุมขวาบนเพื่อใส่คีย์ Gemini ก่อนใช้ฟีเจอร์สรุปครับ', 'builderAlert');
                     return;
                 }
-                if (!apiKey) {
-                    notifySwal('info', 'ยังไม่ได้ใส่ Gemini API Key', 'กรุณากดไอคอนฟันเฟือง ⚙️ มุมขวาบนเพื่อใส่คีย์ Gemini ก่อนใช้ฟีเจอร์สรุปรวมครับ', 'builderAlert');
-                    return;
-                }
-                const topic = state.activeTopic; // ผลสรุปต้องกลับมาเก็บที่หัวข้อนี้ แม้จะสลับหัวข้อระหว่างรอ
-                const btn = document.getElementById('summarizeAllBtn');
-                btn.disabled = true;
-                btn.textContent = '⏳ AI กำลังสรุปเอกสารของหัวข้อนี้...';
-                try {
-                    const parts = [{
-                        text: 'คุณคือติวเตอร์มืออาชีพ หัวข้อ "' + (state.activeTopic || 'ติวสอบ ก.พ. 70') +
-                            '" กรุณาสรุปเนื้อหาสำคัญจากเอกสารแนบทั้งหมดและข้อความที่ให้มาด้านล่างนี้เป็นภาษาไทยแบบอ่านง่าย แบ่งหัวข้อชัดเจน พร้อมจุดออกสอบบ่อยและคีย์เวิร์ดที่ต้องจำ'
-                    }];
-                    if (pasted) parts.push({
-                        text: '--- เนื้อหาที่ผู้ใช้วางไว้ ---\n' + pasted.slice(0, 60000)
-                    });
-                    appendVaultDocsToGeminiParts(parts);
-
-                    const summaryText = await callGemini(parts);
-                    if (!summaryText) throw new Error('AI ไม่ได้ส่งข้อความสรุปกลับมา กรุณาลองใหม่อีกครั้ง');
-                    saveTopicWorkspace(topic, {
-                        summary: summaryText
-                    });
-                    renderTopicSummary();
-                    notifySwal('success', 'สรุป "' + topic + '" เสร็จเรียบร้อย!', topic === state.activeTopic ?
-                        'สามารถอ่านสรุปด้านล่างหรือกดบันทึกลงคลังความรู้ได้เลยครับ' :
-                        'เก็บสรุปไว้ในหัวข้อ "' + topic + '" แล้ว กดกลับไปที่หัวข้อนั้นเพื่ออ่านได้เลยครับ');
-                } catch (err) {
-                    notifySwal('error', 'สรุปเนื้อหาไม่สำเร็จ', err.message, 'builderAlert');
-                } finally {
-                    btn.disabled = false;
-                    btn.textContent = '✨ สรุปเอกสารของหัวข้อนี้ (AI)';
-                }
-            });
-
-            document.getElementById('hideSummaryBtn').addEventListener('click', () => {
-                document.getElementById('aiSummaryWrap').style.display = 'none';
-            });
-
-            document.getElementById('saveSummaryToKbBtn').addEventListener('click', () => {
-                const content = document.getElementById('aiSummaryBox').textContent.trim();
-                if (!content) return;
-                const topic = state.activeTopic || 'ติวสอบ ก.พ. 70';
-                state.library.unshift({
-                    id: 'lib_' + Date.now(),
-                    title: 'สรุปรวมเอกสาร: ' + topic,
+                const run = summaryRun = {
                     topic,
-                    author: 'AI สรุปให้',
-                    content,
-                    createdAt: todayKey(),
-                    starred: false
+                    done: 0,
+                    total: jobs.length,
+                    cancelled: false,
+                    label: ''
+                };
+                const prompt = getSummaryPrompt(topic);
+                const failed = [];
+                let ok = 0;
+                let unsaved = 0;
+                let stopReason = '';
+
+                try {
+                    for (const job of jobs) {
+                        if (run.cancelled || !state.topics.includes(topic)) break;
+                        const label = 'กำลังสรุป ' + (run.done + 1) + '/' + run.total + ': ' + job.name;
+                        run.label = label;
+                        renderSummaryStatus();
+                        try {
+                            const text = await summarizeOne(job, prompt, run, label);
+                            if (text === '') throw new Error('AI ไม่ได้ส่งข้อความกลับมา');
+                            if (text && state.topics.includes(topic)) {
+                                // บันทึกทันทีทีละไฟล์ ปิดเว็บกลางคันก็ไม่เสียของที่สรุปไปแล้ว
+                                if (!(await addSummary(Object.assign({}, job, {
+                                        topic,
+                                        text,
+                                        prompt
+                                    })))) unsaved++;
+                                if (replaceId) await deleteSummary(replaceId);
+                                ok++;
+                            }
+                        } catch (err) {
+                            if (run.cancelled) break;
+                            if (err.stopAll) {
+                                stopReason = err.message;
+                                break;
+                            }
+                            failed.push(job.name + ' (' + err.message + ')');
+                        }
+                        run.done++;
+                        renderVaultList();
+                        renderTopicSummary();
+                    }
+                } finally {
+                    summaryRun = null;
+                    renderVaultList();
+                    renderTopicSummary();
+                    renderLibrary();
+                }
+
+                const left = jobs.length - ok;
+                if (!left && !unsaved) {
+                    notifySwal('success', 'สรุปเสร็จ ' + ok + ' รายการ', 'เก็บไว้ในสมุดสรุปของหัวข้อ "' + topic + '" แล้ว แนบไฟล์เพิ่มวันไหนก็กลับมากดสรุปต่อได้ครับ');
+                } else if (!left) {
+                    notifySwal('warning', 'สรุปเสร็จ แต่บันทึกถาวรไม่ได้ ' + unsaved + ' รายการ', 'พื้นที่ของเบราว์เซอร์อาจเต็ม กรุณาคัดลอกหรือดาวน์โหลดสรุปเก็บไว้ก่อนปิดหน้าเว็บครับ');
+                } else {
+                    const reason = stopReason || summarizeNames(failed, 3);
+                    notifySwal(ok || run.cancelled ? 'warning' : 'error', run.cancelled ? 'หยุดสรุปแล้ว' : 'สรุปได้ ' + ok + ' จาก ' + jobs.length + ' รายการ',
+                        (reason ? reason + ' — ' : '') + 'ที่สรุปแล้วถูกเก็บไว้ครบ กดปุ่มสรุปอีกครั้งเพื่อทำต่อจากที่ค้างได้เลยครับ', 'builderAlert');
+                }
+            }
+
+            summarizeBtn.addEventListener('click', () => {
+                const topic = state.activeTopic;
+                const jobs = getPendingSummaryJobs(topic);
+                if (jobs.length) {
+                    runSummaryJobs(topic, jobs);
+                } else if (getTopicSummaries(topic).length) {
+                    notifySwal('info', 'สรุปครบทุกไฟล์แล้ว', 'แนบไฟล์ใหม่แล้วกดอีกครั้งเพื่อสรุปเพิ่ม หรือกด "สรุปใหม่" ที่สรุปแต่ละชิ้นเพื่อทำซ้ำครับ');
+                } else {
+                    notifySwal('warning', 'หัวข้อนี้ยังไม่มีเอกสารหรือเนื้อหา', 'กรุณาแนบไฟล์หรือวางข้อความก่อนกดสรุปครับ', 'builderAlert');
+                }
+            });
+
+            document.getElementById('stopSummaryBtn').addEventListener('click', () => {
+                if (!summaryRun) return;
+                summaryRun.cancelled = true;
+                summaryRun.label = 'กำลังหยุดหลังไฟล์นี้...';
+                renderSummaryStatus();
+            });
+
+            summaryPromptInput.addEventListener('input', () => {
+                const value = summaryPromptInput.value.trim();
+                saveTopicWorkspace(state.activeTopic, {
+                    prompt: value === DEFAULT_SUMMARY_PROMPT ? '' : value
                 });
-                saveState();
+            });
+            document.getElementById('resetSummaryPromptBtn').addEventListener('click', () => {
+                saveTopicWorkspace(state.activeTopic, {
+                    prompt: ''
+                });
+                summaryPromptInput.value = DEFAULT_SUMMARY_PROMPT;
+            });
+
+            document.getElementById('toggleSummariesBtn').addEventListener('click', () => {
+                const entries = Array.from(summaryBox.querySelectorAll('.sum-entry'));
+                const openAll = entries.some(el => !el.open);
+                entries.forEach(el => {
+                    el.open = openAll;
+                });
+            });
+
+            async function handleSummaryAction(e) {
+                const btn = e.target.closest('[data-act]');
+                if (!btn) return;
+                const entry = savedSummaries.find(s => s.id === btn.closest('.sum-entry').dataset.id);
+                if (!entry) return;
+                if (btn.dataset.act === 'copy') {
+                    try {
+                        await navigator.clipboard.writeText(entry.text);
+                        btn.textContent = 'คัดลอกแล้ว ✓';
+                    } catch (_) {
+                        btn.textContent = 'คัดลอกไม่ได้';
+                    }
+                } else if (btn.dataset.act === 'redo') {
+                    if (summaryRun) {
+                        notifySwal('info', 'AI กำลังสรุปอยู่', 'รอให้รอบนี้เสร็จก่อน แล้วค่อยกดสรุปใหม่ครับ');
+                        return;
+                    }
+                    runSummaryJobs(entry.topic, [{
+                        kind: entry.kind,
+                        docId: entry.docId,
+                        name: entry.name,
+                        source: entry.source
+                    }], entry.id);
+                } else if (btn.dataset.act === 'delete') {
+                    const ok = await confirmSwal('ลบสรุปนี้?', 'สรุปของ "' + entry.name + '" จะหายไป ถ้าไฟล์ยังอยู่ กดสรุปใหม่ได้ภายหลัง', 'ลบสรุป');
+                    if (!ok) return;
+                    await deleteSummary(entry.id);
+                    renderVaultList();
+                    renderTopicSummary();
+                    renderLibrary();
+                }
+            }
+            summaryBox.addEventListener('click', handleSummaryAction);
+
+            document.getElementById('downloadSetBtn').addEventListener('click', () => downloadTopicSet(state.activeTopic));
+            document.getElementById('saveSummaryToKbBtn').addEventListener('click', () => {
+                const topic = state.activeTopic;
+                const res = addTopicSets([topic]);
+                if (!res.ok) return;
                 renderLibrary();
-                notifySwal('success', 'บันทึกสรุปเข้าคลังความรู้แล้ว!');
+                notifySwal('success', res.added ? 'เก็บหัวข้อนี้เข้าคลังความรู้แล้ว!' : 'หัวข้อนี้อยู่ในคลังความรู้แล้ว', 'รวมสรุป เอกสาร และข้อสอบของ "' + topic + '" ไว้ในชุดเดียว ไฟล์หรือสรุปที่เพิ่มทีหลังจะเข้าไปอยู่ในชุดให้เองครับ');
             });
 
             // --- Quiz Engine ---
@@ -7278,8 +7979,8 @@ await fetch("(link removed)", {
                             del.addEventListener('click', async(e) => {
                                 e.stopPropagation();
                                 const docCount = getTopicDocs(t).length;
-                                if (docCount || topicWorkspace[t]) {
-                                    const ok = await confirmSwal('ลบหัวข้อ "' + t + '"?', 'ไฟล์แนบ ' + docCount + ' ไฟล์ เนื้อหาที่วางไว้ และสรุป AI ของหัวข้อนี้จะถูกลบไปด้วย', 'ลบหัวข้อ');
+                                if (docCount || topicWorkspace[t] || getTopicSummaries(t).length || getTopicQuizzes(t).length) {
+                                    const ok = await confirmSwal('ลบหัวข้อ "' + t + '"?', 'ไฟล์แนบ ' + docCount + ' ไฟล์ สรุป AI ' + getTopicSummaries(t).length + ' ชิ้น ข้อสอบ ' + getTopicQuizzes(t).length + ' ชุด และเนื้อหาที่วางไว้ จะถูกลบถาวร รวมถึงชุดติวของหัวข้อนี้ในคลังความรู้', 'ลบหัวข้อ');
                                     if (!ok) return;
                                     if (!(await clearTopicVaultDocs(t))) {
                                         renderVaultList();
@@ -7288,15 +7989,19 @@ await fetch("(link removed)", {
                                     }
                                     saveTopicWorkspace(t, {
                                         notes: '',
-                                        summary: ''
+                                        summary: '',
+                                        prompt: ''
                                     });
+                                    await clearTopicRecords(t);
                                 }
+                                state.library = state.library.filter(x => !(isTopicSet(x) && x.topic === t));
                                 state.topics = state.topics.filter(x => x !== t);
                                 if (state.activeTopic === t) {
                                     state.activeTopic = state.topics[0] || 'ติวสอบ ก.พ. 70';
                                 }
                                 saveState();
                                 renderTopicManager();
+                                renderLibrary();
                                 renderExamCountdown();
                             });
                             chip.appendChild(del);
@@ -7421,6 +8126,256 @@ await fetch("(link removed)", {
             const readLibModal = document.getElementById('readLibModal');
             let activeReadingPack = null;
 
+            // --- ชุดติวรวม: สรุป + เอกสาร + ข้อสอบ ของทั้งหัวข้อในการ์ดเดียว (อัปเดตตามหน้าแรกเสมอ) ---
+            const setModal = document.getElementById('setModal');
+            let openSetTopic = null;
+            let openSetTab = 'summary';
+
+            function isTopicSet(item) {
+                return !!item && item.kind === 'topicSet';
+            }
+
+            function mergedSummaryText(topic) {
+                return getTopicSummaries(topic).map(s => '# ' + s.name + '\n' + s.text).join('\n\n');
+            }
+
+            function addTopicSets(topics) {
+                const fresh = topics.filter(t => !state.library.some(x => isTopicSet(x) && x.topic === t));
+                const previous = state.library;
+                state.library = fresh.map((t, i) => ({
+                    id: 'set_' + Date.now() + '_' + i,
+                    kind: 'topicSet',
+                    title: 'ชุดติว: ' + t,
+                    topic: t,
+                    author: 'ฉัน',
+                    content: '', // เนื้อหาจริงอ่านสดจากสมุดสรุป ไฟล์แนบ และประวัติข้อสอบ
+                    createdAt: todayKey(),
+                    starred: false
+                })).concat(previous);
+                if (!saveState()) {
+                    state.library = previous;
+                    saveState();
+                    notifySwal('error', 'พื้นที่จัดเก็บเต็ม', 'กรุณาลบชุดความรู้เก่าที่ไม่ใช้ก่อน แล้วลองอีกครั้งครับ');
+                    return {
+                        ok: false,
+                        added: 0
+                    };
+                }
+                return {
+                    ok: true,
+                    added: fresh.length
+                };
+            }
+
+            function setStatsHtml(topic) {
+                return '<div class="sum-stats">' +
+                    '<div class="sum-stat"><b>' + getTopicSummaries(topic).length + '</b>สรุป</div>' +
+                    '<div class="sum-stat"><b>' + getTopicDocs(topic).length + '</b>เอกสาร</div>' +
+                    '<div class="sum-stat"><b>' + getTopicQuizzes(topic).length + '</b>ชุดข้อสอบ</div>' +
+                    '</div>';
+            }
+
+            function questionsHtml(questions) {
+                return questions.map((q, i) =>
+                    '<div class="set-q"><strong>' + (i + 1) + '. ' + escapeHtml(q.question) + '</strong>' +
+                    (q.type === 'mcq' ?
+                        '<ol>' + (q.choices || []).map((c, ci) => '<li' + (ci === q.answerIndex ? ' class="right"' : '') + '>' + escapeHtml(c) + (ci === q.answerIndex ? ' ✓' : '') + '</li>').join('') + '</ol>' :
+                        '<p class="why"><b>แนวคำตอบ:</b> ' + escapeHtml(q.modelAnswer || '-') + '</p>' +
+                        ((q.keywords || []).length ? '<p class="why"><b>คีย์เวิร์ด:</b> ' + escapeHtml(q.keywords.join(', ')) + '</p>' : '')) +
+                    (q.explanation ? '<p class="why">' + escapeHtml(q.explanation) + '</p>' : '') +
+                    '</div>'
+                ).join('');
+            }
+
+            function quizTimeLabel(quizRecord) {
+                const d = new Date(quizRecord.createdAt);
+                return thaiDayOf(quizRecord.createdAt) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' น.';
+            }
+
+            function renderSetModal() {
+                const topic = openSetTopic;
+                const panel = document.getElementById('setPanel');
+                const openIds = getOpenEntryIds(panel);
+                document.getElementById('setModalTitle').textContent = 'ชุดติว: ' + topic;
+                document.getElementById('setModalStats').innerHTML = setStatsHtml(topic);
+                setModal.querySelectorAll('.set-tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.set === openSetTab)));
+
+                const empty = (title, text) => '<div class="empty-state"><h3>' + title + '</h3><p>' + text + '</p></div>';
+                if (openSetTab === 'summary') {
+                    panel.innerHTML = summaryEntriesHtml(getTopicSummaries(topic), openIds, false) ||
+                        empty('ยังไม่มีสรุป', 'กลับไปหน้าแรก เลือกหัวข้อนี้ แล้วกดสรุปเอกสาร');
+                } else if (openSetTab === 'docs') {
+                    const notes = getTopicNotes(topic);
+                    panel.innerHTML = (notes ? '<details class="sum-entry" data-id="notes"><summary><span class="vault-ext">โน้ต</span><div class="sum-entry-title"><div class="vault-name">ข้อความที่วางไว้</div><div class="vault-meta">' + notes.length.toLocaleString() + ' ตัวอักษร</div></div></summary><div class="sum-entry-body"></div></details>' : '') +
+                        getTopicDocs(topic).map(d =>
+                            '<details class="sum-entry" data-id="' + escapeHtml(d.id) + '"><summary><span class="vault-ext">' + escapeHtml((d.name.split('.').pop() || 'FILE').slice(0, 4)) + '</span>' +
+                            '<div class="sum-entry-title"><div class="vault-name">' + escapeHtml(d.name) + '</div><div class="vault-meta">' + formatBytes(d.size) + ' • แนบเมื่อ' + thaiDayOf(d.addedAt) + '</div></div></summary>' +
+                            '<div class="sum-entry-body"></div></details>'
+                        ).join('') || empty('ยังไม่มีเอกสาร', 'แนบไฟล์ที่หน้าแรกในหัวข้อนี้ แล้วไฟล์จะมาอยู่ที่นี่ให้เอง');
+                } else {
+                    panel.innerHTML = getTopicQuizzes(topic).slice().reverse().map(q =>
+                        '<details class="sum-entry" data-id="' + escapeHtml(q.id) + '"' + (openIds.includes(q.id) ? ' open' : '') + '><summary><span class="vault-ext">' + q.questions.length + ' ข้อ</span>' +
+                        '<div class="sum-entry-title"><div class="vault-name">ข้อสอบ ' + escapeHtml(quizTimeLabel(q)) + '</div><div class="vault-meta">แตะเพื่อดูโจทย์และเฉลย</div></div></summary>' +
+                        '<div class="sum-entry-body"><div class="sum-entry-actions"><button class="btn btn-primary btn-sm" data-quiz="play" type="button">ทำชุดนี้อีกครั้ง</button>' +
+                        '<button class="btn btn-danger-soft btn-sm" data-quiz="delete" type="button">ลบชุดนี้</button></div>' + questionsHtml(q.questions) + '</div></details>'
+                    ).join('') || empty('ยังไม่มีข้อสอบ', 'ข้อสอบที่สร้างในหัวข้อนี้จากนี้ไปจะถูกเก็บไว้ที่นี่ พร้อมเฉลยและทำซ้ำได้');
+                }
+            }
+
+            function openTopicSet(topic) {
+                openSetTopic = topic;
+                openSetTab = 'summary';
+                document.getElementById('setPanel').innerHTML = '';
+                renderSetModal();
+                setModal.classList.add('open');
+            }
+
+            // ใส่เนื้อหาเอกสารตอนกางออกเท่านั้น หัวข้อที่มีหลายร้อยไฟล์จะได้ไม่หน่วง
+            document.getElementById('setPanel').addEventListener('toggle', (e) => {
+                const el = e.target;
+                if (openSetTab !== 'docs' || !el.open || !el.matches('.sum-entry')) return;
+                const body = el.querySelector('.sum-entry-body');
+                if (body.childNodes.length) return;
+                const doc = savedDocs.find(d => d.id === el.dataset.id);
+                const text = doc ? doc.textContent : getTopicNotes(openSetTopic);
+                body.innerHTML = (doc && doc.base64 ? '<div class="sum-entry-actions"><button class="btn btn-secondary btn-sm" data-doc-download type="button">ดาวน์โหลดไฟล์ต้นฉบับ</button></div>' : '') +
+                    '<div class="set-doc-text"></div>';
+                body.querySelector('.set-doc-text').textContent = text || 'ไฟล์ภาพ/สแกน ไม่มีข้อความให้แสดง ดาวน์โหลดต้นฉบับเพื่อเปิดดูได้';
+            }, true);
+
+            document.getElementById('setPanel').addEventListener('click', async(e) => {
+                const entryEl = e.target.closest('.sum-entry');
+                if (!entryEl) return;
+                if (e.target.closest('[data-doc-download]')) {
+                    const doc = savedDocs.find(d => d.id === entryEl.dataset.id);
+                    if (!doc) return;
+                    const blob = await (await fetch('data:' + doc.mimeType + ';base64,' + doc.base64)).blob();
+                    downloadBlob(blob, doc.name);
+                    return;
+                }
+                const quizBtn = e.target.closest('[data-quiz]');
+                if (!quizBtn) {
+                    handleSummaryAction(e);
+                    return;
+                }
+                const record = savedQuizzes.find(q => q.id === entryEl.dataset.id);
+                if (!record) return;
+                if (quizBtn.dataset.quiz === 'delete') {
+                    if (!(await confirmSwal('ลบข้อสอบชุดนี้?', 'สถิติที่เคยทำไว้ไม่หาย แต่จะเปิดดูโจทย์ชุดนี้ไม่ได้อีก', 'ลบชุดนี้'))) return;
+                    await deleteQuizRecord(record.id);
+                    renderSetModal();
+                    renderLibrary();
+                    return;
+                }
+                if (document.getElementById('quizStageView').style.display === 'block' &&
+                    !(await confirmSwal('มีข้อสอบที่ทำค้างอยู่', 'ถ้าเริ่มชุดนี้ คำตอบของชุดที่ค้างอยู่จะหายไป', 'เริ่มชุดใหม่'))) return;
+                activateTopic(record.topic);
+                setModal.classList.remove('open');
+                switchTab('quiz');
+                startQuizSession(record.questions, 'practice', 0, false);
+                window.scrollTo(0, 0);
+            });
+
+            setModal.querySelectorAll('.set-tab').forEach(t => t.addEventListener('click', () => {
+                openSetTab = t.dataset.set;
+                document.getElementById('setPanel').innerHTML = '';
+                renderSetModal();
+            }));
+            document.getElementById('closeSetBtn').addEventListener('click', () => setModal.classList.remove('open'));
+            setModal.addEventListener('click', (e) => {
+                if (e.target === setModal) setModal.classList.remove('open');
+            });
+            document.getElementById('setDownloadBtn').addEventListener('click', () => downloadTopicSet(openSetTopic));
+            document.getElementById('setUseBtn').addEventListener('click', () => {
+                setModal.classList.remove('open');
+                useTopicSet(openSetTopic);
+            });
+
+            function activateTopic(topic) {
+                if (!state.topics.includes(topic)) state.topics.push(topic);
+                state.activeTopic = topic;
+                saveState();
+                renderTopicManager();
+                renderExamCountdown();
+                updateCheckinUI();
+                renderCalendar();
+            }
+
+            function useTopicSet(topic) {
+                activateTopic(topic);
+                switchTab('quiz');
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+                notifySwal('success', 'เปิดหัวข้อ "' + topic + '" แล้ว', 'เอกสารและสรุปของหัวข้อนี้พร้อมใช้ กดสร้างข้อสอบได้ทันทีครับ');
+            }
+
+            function downloadBlob(blob, filename) {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 10000);
+            }
+
+            // ไฟล์ HTML ไฟล์เดียว เปิดดูออฟไลน์ได้ มีครบทั้งสรุป เอกสาร และข้อสอบพร้อมเฉลย
+            function downloadTopicSet(topic) {
+                const summaries = getTopicSummaries(topic);
+                const docs = getTopicDocs(topic);
+                const quizzes = getTopicQuizzes(topic);
+                const notes = getTopicNotes(topic);
+                if (!summaries.length && !docs.length && !quizzes.length && !notes) {
+                    notifySwal('info', 'หัวข้อนี้ยังว่างอยู่', 'แนบเอกสาร สรุป หรือสร้างข้อสอบก่อน แล้วค่อยดาวน์โหลดครับ');
+                    return;
+                }
+                let originalsLeft = 100 * 1024 * 1024; // กันไฟล์ใหญ่จนเปิดไม่ขึ้น
+                let skippedOriginals = 0;
+                const out = ['<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ชุดติว: ' + escapeHtml(topic) + '</title><style>' +
+                    'body{margin:0;background:#f1f5f9;color:#0f172a;font:16px/1.75 "Noto Sans Thai",-apple-system,"Segoe UI",Tahoma,sans-serif;overflow-wrap:anywhere}main{max-width:820px;margin:auto;padding:28px 16px 60px}' +
+                    'header{background:#1e3a5f;color:#fff;border-radius:18px;padding:26px}h1{margin:0;font-size:26px;line-height:1.4}header p{margin:6px 0 0}nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}nav a{color:#1e3a5f;background:#fff;border-radius:99px;padding:6px 16px;text-decoration:none;font-weight:600;font-size:14px}' +
+                    'h2{margin:36px 0 12px;font-size:21px}h4{margin:18px 0 6px;color:#2563eb;font-size:17px}article,details.box{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px 20px;margin-bottom:12px}h3{margin:0;font-size:17px}.date{color:#64748b;font-size:13px}ul,ol{padding-left:24px}li.sub{margin-left:18px}' +
+                    'details.box>summary{cursor:pointer;font-weight:600}.text{white-space:pre-wrap;font-size:14px;margin-top:12px}.set-q{padding:14px 0;border-bottom:1px solid #e2e8f0}.right{color:#0f766e;font-weight:700}.why{color:#475569;font-size:14px;margin:6px 0}a.file{display:inline-block;margin-top:12px;color:#2563eb;font-weight:600}img{max-width:100%;margin-top:12px;border-radius:8px}' +
+                    '</style></head><body><main><header><h1>ชุดติว: ' + escapeHtml(topic) + '</h1><p>บันทึกเมื่อ' + thaiDayOf(Date.now()) + '</p><nav>' +
+                    '<a href="#s">สรุป ' + summaries.length + '</a><a href="#d">เอกสาร ' + docs.length + '</a><a href="#q">ข้อสอบ ' + quizzes.length + ' ชุด</a></nav></header>'
+                ];
+                out.push('<h2 id="s">สรุป</h2>');
+                summaries.slice().reverse().forEach(s => out.push('<article><h3>' + escapeHtml(s.name) + '</h3><div class="date">สรุปเมื่อ' + thaiDayOf(s.createdAt) + '</div>' + renderMarkdownLite(s.text) +
+                    (s.prompt ? '<details class="why"><summary>Prompt ที่ใช้</summary>' + escapeHtml(s.prompt) + '</details>' : '') + '</article>'));
+                if (!summaries.length) out.push('<p>ยังไม่มีสรุป</p>');
+
+                out.push('<h2 id="d">เอกสาร</h2>');
+                if (notes) out.push('<details class="box"><summary>ข้อความที่วางไว้</summary><div class="text">' + escapeHtml(notes) + '</div></details>');
+                docs.forEach(d => {
+                    let original = '';
+                    if (d.base64 && d.base64.length <= originalsLeft) {
+                        originalsLeft -= d.base64.length;
+                        const src = 'data:' + d.mimeType + ';base64,' + d.base64;
+                        original = d.mimeType.startsWith('image/') ? '<img alt="' + escapeHtml(d.name) + '" src="' + src + '">' : '<a class="file" download="' + escapeHtml(d.name) + '" href="' + src + '">ดาวน์โหลดไฟล์ต้นฉบับ</a>';
+                    } else if (d.base64) {
+                        skippedOriginals++;
+                        original = '<p class="why">ไม่ได้แนบไฟล์ต้นฉบับ เพราะชุดนี้มีขนาดใหญ่เกินไป</p>';
+                    }
+                    out.push('<details class="box"><summary>' + escapeHtml(d.name) + ' <span class="date">(' + formatBytes(d.size) + ')</span></summary>' + original +
+                        (d.textContent ? '<div class="text">' + escapeHtml(d.textContent) + '</div>' : '') + '</details>');
+                });
+                if (!docs.length && !notes) out.push('<p>ยังไม่มีเอกสาร</p>');
+
+                out.push('<h2 id="q">ข้อสอบพร้อมเฉลย</h2>');
+                quizzes.slice().reverse().forEach(q => out.push('<details class="box"><summary>ข้อสอบ ' + escapeHtml(quizTimeLabel(q)) + ' (' + q.questions.length + ' ข้อ)</summary>' + questionsHtml(q.questions) + '</details>'));
+                if (!quizzes.length) out.push('<p>ยังไม่มีข้อสอบ</p>');
+                out.push('</main></body></html>');
+
+                downloadBlob(new Blob(out, {
+                    type: 'text/html;charset=utf-8'
+                }), 'ชุดติว-' + topic.replace(/[\\/:*?"<>|]/g, '-') + '-' + todayKey() + '.html');
+                notifySwal(skippedOriginals ? 'warning' : 'success', 'เริ่มดาวน์โหลดชุดติวแล้ว', 'เปิดไฟล์ด้วยเบราว์เซอร์เพื่ออ่านได้แม้ไม่มีเน็ต' +
+                    (skippedOriginals ? ' แต่มีไฟล์ต้นฉบับ ' + skippedOriginals + ' ไฟล์ที่ใหญ่เกินไปและไม่ได้แนบไปด้วย' : '') + 'ครับ');
+            }
+
             function encodeSharePack(item) {
                 const payload = JSON.stringify({
                     v: 1,
@@ -7482,6 +8437,10 @@ await fetch("(link removed)", {
 
             function useLibraryPack(item) {
                 if (!item) return;
+                if (isTopicSet(item)) {
+                    useTopicSet(item.topic);
+                    return;
+                }
                 const targetTopic = item.topic || state.activeTopic || 'ติวสอบ ก.พ. 70';
                 if (!state.topics.includes(targetTopic)) {
                     state.topics.push(targetTopic);
@@ -7510,7 +8469,14 @@ await fetch("(link removed)", {
 
             async function copyLibraryShareCode(item) {
                 if (!item) return;
-                const code = encodeSharePack(item);
+                const content = isTopicSet(item) ? mergedSummaryText(item.topic) : item.content;
+                if (!content) {
+                    notifySwal('info', 'ยังไม่มีสรุปให้แชร์', 'กดสรุปเอกสารของหัวข้อนี้ที่หน้าแรกก่อนครับ');
+                    return;
+                }
+                const code = encodeSharePack(Object.assign({}, item, {
+                    content
+                }));
                 try {
                     await navigator.clipboard.writeText(code);
                     notifySwal(
@@ -7530,6 +8496,10 @@ await fetch("(link removed)", {
             }
 
             function openReadLibraryModal(item) {
+                if (isTopicSet(item)) {
+                    openTopicSet(item.topic);
+                    return;
+                }
                 activeReadingPack = item;
                 document.getElementById('readLibTitle').textContent = item.title;
                 document.getElementById('readLibMeta').textContent =
@@ -7554,7 +8524,7 @@ await fetch("(link removed)", {
                         const matchPin = !libPinnedOnly || !!item.starred;
                         const matchQuery = !q ||
                             item.title.toLowerCase().includes(q) ||
-                            item.content.toLowerCase().includes(q) ||
+                            (isTopicSet(item) ? mergedSummaryText(item.topic) + getTopicDocs(item.topic).map(d => d.name).join(' ') : item.content).toLowerCase().includes(q) ||
                             (item.topic || '').toLowerCase().includes(q) ||
                             (item.author || '').toLowerCase().includes(q);
                         return matchTopic && matchPin && matchQuery;
@@ -7569,7 +8539,7 @@ await fetch("(link removed)", {
                         '<p>' +
                         (state.library.length ?
                             'ลองเปลี่ยนคำค้นหา ล้างตัวกรองปักหมุด หรือเลือกดู "ทุกหัวข้อติว"' :
-                            'กด "+ เพิ่มจากเอกสารหน้าแรก" เพื่อดึงไฟล์ที่แนบไว้มาใช้ได้เลย หรือกด "+ บันทึกลงคลังความรู้" จากหน้าสร้างข้อสอบ เพื่อเก็บหนังสือสรุปไว้ติวซ้ำและแชร์รหัสให้เพื่อนนำไปติวต่อได้') +
+                            'กด "+ เพิ่มจากเอกสารหน้าแรก" เพื่อเก็บสรุป เอกสาร และข้อสอบของทั้งหัวข้อไว้ในชุดเดียว หรือกด "+ บันทึกลงคลังความรู้" จากหน้าสร้างข้อสอบ เพื่อเก็บหนังสือสรุปไว้ติวซ้ำและแชร์รหัสให้เพื่อนนำไปติวต่อได้') +
                         '</p>' +
                         '</div>';
                     return;
@@ -7577,7 +8547,7 @@ await fetch("(link removed)", {
 
                 grid.style.display = 'grid';
                 grid.innerHTML = filtered.map(item => (
-                    '<article class="lib-card">' +
+                    '<article class="lib-card' + (isTopicSet(item) ? ' set-card' : '') + '">' +
                     '<div>' +
                     '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">' +
                     '<span class="tag tag-analysis">' + escapeHtml(item.topic || 'ทั่วไป') + '</span>' +
@@ -7589,14 +8559,18 @@ await fetch("(link removed)", {
                     '<div class="lib-meta" style="margin-bottom:8px;">' +
                     '<span>โดย: ' + escapeHtml(item.author || 'ฉัน') + '</span>' +
                     '<span>•</span>' +
-                    '<span>' + item.content.length.toLocaleString() + ' ตัวอักษร</span>' +
+                    '<span>' + (isTopicSet(item) ? 'สรุป + เอกสาร + ข้อสอบ' : item.content.length.toLocaleString() + ' ตัวอักษร') + '</span>' +
                     (item.createdAt ? '<span>•</span><span>' + escapeHtml(item.createdAt) + '</span>' : '') +
                     '</div>' +
-                    '<p class="lib-excerpt">' + escapeHtml(item.content) + '</p>' +
+                    (isTopicSet(item) ? setStatsHtml(item.topic) : '<p class="lib-excerpt">' + escapeHtml(item.content) + '</p>') +
                     '</div>' +
                     '<div class="lib-actions">' +
-                    '<button class="btn btn-primary btn-sm lib-use-btn" data-id="' + escapeHtml(item.id) + '" type="button">ดึงไปติว</button>' +
-                    '<button class="btn btn-secondary btn-sm lib-read-btn" data-id="' + escapeHtml(item.id) + '" type="button">อ่านสรุป</button>' +
+                    (isTopicSet(item) ?
+                        '<button class="btn btn-primary btn-sm lib-read-btn" data-id="' + escapeHtml(item.id) + '" type="button">เปิดดู</button>' +
+                        '<button class="btn btn-secondary btn-sm lib-download-btn" data-id="' + escapeHtml(item.id) + '" type="button">ดาวน์โหลด</button>' +
+                        '<button class="btn btn-secondary btn-sm lib-use-btn" data-id="' + escapeHtml(item.id) + '" type="button">ไปติว</button>' :
+                        '<button class="btn btn-primary btn-sm lib-use-btn" data-id="' + escapeHtml(item.id) + '" type="button">ดึงไปติว</button>' +
+                        '<button class="btn btn-secondary btn-sm lib-read-btn" data-id="' + escapeHtml(item.id) + '" type="button">อ่านสรุป</button>') +
                     '<button class="btn btn-secondary btn-sm lib-share-btn" data-id="' + escapeHtml(item.id) + '" type="button">แชร์รหัส</button>' +
                     '<button class="btn btn-danger-soft btn-sm lib-del-btn" data-id="' + escapeHtml(item.id) + '" type="button">ลบ</button>' +
                     '</div>' +
@@ -7628,6 +8602,13 @@ await fetch("(link removed)", {
                     });
                 });
 
+                grid.querySelectorAll('.lib-download-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const found = state.library.find(x => x.id === btn.dataset.id);
+                        if (found) downloadTopicSet(found.topic);
+                    });
+                });
+
                 grid.querySelectorAll('.lib-share-btn').forEach(btn => {
                     btn.addEventListener('click', () => {
                         const found = state.library.find(x => x.id === btn.dataset.id);
@@ -7637,7 +8618,10 @@ await fetch("(link removed)", {
 
                 grid.querySelectorAll('.lib-del-btn').forEach(btn => {
                     btn.addEventListener('click', async() => {
-                        const ok = await confirmSwal('ลบชุดความรู้นี้?', 'ต้องการลบหนังสือ/ชุดสรุปนี้ออกจากคลังความรู้ใช่หรือไม่', 'ลบเลย');
+                        const found = state.library.find(x => x.id === btn.dataset.id);
+                        const ok = isTopicSet(found) ?
+                            await confirmSwal('นำชุดติวออกจากคลัง?', 'เอาเฉพาะการ์ดนี้ออก สรุป เอกสาร และข้อสอบของหัวข้อยังอยู่ที่หน้าแรกครบ', 'นำออก') :
+                            await confirmSwal('ลบชุดความรู้นี้?', 'ต้องการลบหนังสือ/ชุดสรุปนี้ออกจากคลังความรู้ใช่หรือไม่', 'ลบเลย');
                         if (!ok) return;
                         state.library = state.library.filter(x => x.id !== btn.dataset.id);
                         saveState();
@@ -7667,7 +8651,8 @@ await fetch("(link removed)", {
 
             // ดึงไฟล์ที่แนบไว้หน้าแรก (ทุกหัวข้อ) เข้าคลังความรู้ โดยไม่ต้องหาข้อมูลใหม่
             document.getElementById('addDocsToLibBtn').addEventListener('click', async() => {
-                if (!savedDocs.length) {
+                const topics = state.topics.filter(t => getTopicDocs(t).length || getTopicSummaries(t).length || getTopicQuizzes(t).length);
+                if (!topics.length) {
                     await notifySwal('info', 'ยังไม่มีเอกสารที่หน้าแรก', 'กรุณาแนบไฟล์ในแท็บ "สร้างข้อสอบ & ติว" ก่อน แล้วกลับมากดปุ่มนี้อีกครั้งครับ');
                     return;
                 }
@@ -7675,34 +8660,47 @@ await fetch("(link removed)", {
                 const inLibrary = doc => state.library.some(x => x.topic === doc.topic && x.content === doc.textContent);
                 const res = await window.Swal.fire({
                     title: 'เพิ่มจากเอกสารหน้าแรก',
-                    html: '<p style="margin:0 0 10px; font-size:13px;">เลือกไฟล์ที่ต้องการเก็บเข้าคลังความรู้</p>' +
-                        '<div style="max-height:45vh; overflow-y:auto;">' +
+                    html: '<div style="max-height:52vh; overflow-y:auto; text-align:left;">' +
+                        '<p style="margin:0 0 8px; font-size:13px; font-weight:600;">เก็บทั้งหัวข้อ (สรุป + เอกสาร + ข้อสอบ)</p>' +
+                        topics.map(t => {
+                            const exists = state.library.some(x => isTopicSet(x) && x.topic === t);
+                            return '<label class="lib-doc-pick' + (exists ? ' disabled' : '') + '">' +
+                                '<input type="checkbox" data-pick="topic" value="' + escapeHtml(t) + '"' + (exists ? ' disabled' : (t === state.activeTopic ? ' checked' : '')) + '>' +
+                                '<span style="min-width:0;"><span class="vault-name" style="display:block;">' + escapeHtml(t) + '</span>' +
+                                '<span class="vault-meta">' + (exists ? 'อยู่ในคลังแล้ว อัปเดตให้เองเมื่อมีของใหม่' :
+                                    'สรุป ' + getTopicSummaries(t).length + ' • เอกสาร ' + getTopicDocs(t).length + ' • ข้อสอบ ' + getTopicQuizzes(t).length + ' ชุด') + '</span></span></label>';
+                        }).join('') +
+                        '<details style="margin-top:12px;"><summary style="cursor:pointer; font-size:13px; font-weight:600; margin-bottom:8px;">หรือเลือกเก็บเป็นรายไฟล์</summary>' +
                         savedDocs.map(doc => {
                             const blocked = !doc.textContent ? 'ไฟล์ภาพ/สแกน ไม่มีข้อความ ให้ใช้ปุ่มสรุป AI ที่หน้าแรกแทน' : (inLibrary(doc) ? 'อยู่ในคลังแล้ว' : '');
                             return '<label class="lib-doc-pick' + (blocked ? ' disabled' : '') + '">' +
-                                '<input type="checkbox" value="' + escapeHtml(doc.id) + '"' + (blocked ? ' disabled' : ' checked') + '>' +
+                                '<input type="checkbox" value="' + escapeHtml(doc.id) + '"' + (blocked ? ' disabled' : '') + '>' +
                                 '<span style="min-width:0;">' +
                                 '<span class="vault-name" style="display:block;">' + escapeHtml(doc.name) + '</span>' +
                                 '<span class="vault-meta">' + escapeHtml(doc.topic) + ' • ' + (blocked || doc.textContent.length.toLocaleString() + ' ตัวอักษร') + '</span>' +
                                 '</span></label>';
                         }).join('') +
-                        '</div>',
+                        '</details></div>',
                     showCancelButton: true,
                     confirmButtonText: 'เพิ่มเข้าคลัง',
                     cancelButtonText: 'ยกเลิก',
                     preConfirm: () => {
-                        const ids = Array.from(document.querySelectorAll('.lib-doc-pick input:checked')).map(el => el.value);
-                        if (!ids.length) {
-                            window.Swal.showValidationMessage('กรุณาเลือกอย่างน้อย 1 ไฟล์');
+                        const picked = Array.from(document.querySelectorAll('.lib-doc-pick input:checked'));
+                        if (!picked.length) {
+                            window.Swal.showValidationMessage('กรุณาเลือกอย่างน้อย 1 หัวข้อหรือ 1 ไฟล์');
                             return false;
                         }
-                        return ids;
+                        return {
+                            topics: picked.filter(el => el.dataset.pick === 'topic').map(el => el.value),
+                            files: picked.filter(el => el.dataset.pick !== 'topic').map(el => el.value)
+                        };
                     }
                 });
                 if (!res.isConfirmed || !res.value) return;
 
+                if (!addTopicSets(res.value.topics).ok) return;
                 const previous = state.library;
-                const packs = savedDocs.filter(d => res.value.includes(d.id)).map(d => ({
+                const packs = savedDocs.filter(d => res.value.files.includes(d.id)).map(d => ({
                     id: 'lib_' + d.id,
                     title: d.name.replace(/\.[^.]+$/, '') || d.name,
                     topic: d.topic,
@@ -7721,7 +8719,7 @@ await fetch("(link removed)", {
                     return;
                 }
                 renderLibrary();
-                notifySwal('success', 'เพิ่มเข้าคลังความรู้ ' + packs.length + ' ชุดแล้ว!', 'เปิดอ่าน ดึงไปติว หรือแชร์รหัสให้เพื่อนได้เลยครับ');
+                notifySwal('success', 'เพิ่มเข้าคลังความรู้ ' + (packs.length + res.value.topics.length) + ' ชุดแล้ว!', 'เปิดอ่าน ดึงไปติว หรือแชร์รหัสให้เพื่อนได้เลยครับ');
             });
 
             document.getElementById('openAddLibModalBtn').addEventListener('click', () => openAddLibraryModal(''));
@@ -7948,9 +8946,28 @@ await fetch("(link removed)", {
                         activeTopic: state.activeTopic,
                         topicBriefs: state.topicBriefs,
                         library: state.library,
+                        summaries: savedSummaries,
+                        quizzes: savedQuizzes,
                         settings: safeSettings
                     }
                 }, null, 2);
+            }
+
+            // เพิ่มเฉพาะสรุป/ข้อสอบที่ยังไม่มีในเครื่อง ไม่ทับของเดิม
+            function restoreStudyRecords(payload) {
+                const valid = x => x && typeof x.id === 'string' && typeof x.topic === 'string' && x.topic && Number.isFinite(x.createdAt);
+                (Array.isArray(payload.summaries) ? payload.summaries : [])
+                .filter(s => valid(s) && typeof s.text === 'string' && typeof s.name === 'string' && !savedSummaries.some(x => x.id === s.id))
+                    .forEach(s => {
+                        savedSummaries.push(s);
+                        runStudyTx('summaries', 'readwrite', store => store.put(s));
+                    });
+                (Array.isArray(payload.quizzes) ? payload.quizzes : [])
+                .filter(q => valid(q) && Array.isArray(q.questions) && q.questions.length && !savedQuizzes.some(x => x.id === q.id))
+                    .forEach(q => {
+                        savedQuizzes.push(q);
+                        runStudyTx('quizzes', 'readwrite', store => store.put(q));
+                    });
             }
 
             function applyRestoredBackup(rawText) {
@@ -7966,6 +8983,7 @@ await fetch("(link removed)", {
                 if (Array.isArray(payload.wrongBank)) state.wrongBank = payload.wrongBank;
                 if (Array.isArray(payload.topics) && payload.topics.length) state.topics = payload.topics;
                 if (typeof payload.activeTopic === 'string' && payload.activeTopic.trim()) state.activeTopic = payload.activeTopic.trim();
+                restoreStudyRecords(payload);
                 restoreTopicsWithContent();
                 if (payload.topicBriefs && typeof payload.topicBriefs === 'object') state.topicBriefs = payload.topicBriefs;
                 if (Array.isArray(payload.library)) state.library = payload.library;
@@ -7987,6 +9005,8 @@ await fetch("(link removed)", {
                 renderCalendar();
                 renderWrongBank();
                 renderLibrary();
+                renderVaultList();
+                renderTopicSummary();
                 if (document.getElementById('tab-stats').classList.contains('active')) renderStats();
             }
 
@@ -8209,7 +9229,7 @@ await fetch("(link removed)", {
             document.querySelectorAll('select.select').forEach(upgradeModernSelect);
             syncTopicDependentUI();
             renderLibrary();
-            loadAllVaultDocs().then(docs => {
+            Promise.all([loadAllVaultDocs(), loadStudyRecords()]).then(([docs]) => {
                 // ไฟล์จากรุ่นก่อนยังไม่มีหัวข้อ ให้ถือเป็นของหัวข้อที่เปิดอยู่
                 docs.filter(d => !d.topic).forEach(d => {
                     d.topic = state.activeTopic;
@@ -8221,6 +9241,8 @@ await fetch("(link removed)", {
                     renderTopicManager();
                 }
                 renderVaultList();
+                renderTopicSummary();
+                renderLibrary();
             });
             updateLineSnippet();
             renderCalendar();
